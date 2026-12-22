@@ -1,0 +1,143 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.header {
+  position: relative;
+  z-index: 10;
+  font-size: 1.6rem;
+  font-weight: 500;
+
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    height: var(--header-height);
+    border-bottom: 1px solid $color-secondary;
+  }
+
+  a,
+  button {
+    transition: color 0.2s;
+
+    &:hover,
+    &:active {
+      color: $color-primary;
+    }
+  }
+
+  &__logo {
+    margin-right: auto;
+    font-family: $font-logo;
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+
+    sup {
+      margin-left: 0.05em;
+      font-size: 0.55em;
+      line-height: 0;
+      vertical-align: 0.6em;
+    }
+  }
+
+  &__contact {
+    display: inline-flex;
+    order: 1;
+    align-items: center;
+    gap: 0.3em;
+    padding-block: 1rem;
+
+    svg {
+      width: 1.1em;
+      height: 1.1em;
+      transition: transform 0.2s;
+    }
+
+    &:hover svg {
+      transform: translate(0.2rem, -0.2rem);
+    }
+  }
+
+  &__toggle {
+    display: grid;
+    order: 2;
+    place-items: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    margin-right: -1rem;
+
+    svg {
+      width: 2.4rem;
+      height: 2.4rem;
+    }
+  }
+
+  // 모바일: 헤더 아래로 펼쳐지는 메뉴
+  &__nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: $color-background;
+    border-bottom: 1px solid $color-secondary;
+
+    &.is-open {
+      display: block;
+    }
+
+    a {
+      display: block;
+      padding-block: 1.4rem;
+      font-size: 2rem;
+    }
+  }
+
+  @include tablet {
+    .inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+    }
+
+    &__logo {
+      justify-self: start;
+      margin-right: 0;
+    }
+
+    &__toggle {
+      display: none;
+    }
+
+    &__nav {
+      display: block;
+      position: static;
+      border-bottom: 0;
+
+      ul {
+        display: flex;
+        gap: 2.8rem;
+      }
+
+      a {
+        padding-block: 1rem;
+        font-size: inherit;
+      }
+    }
+
+    &__contact {
+      order: 0;
+      justify-self: end;
+    }
+  }
+
+  @include desktop {
+    font-size: 1.8rem;
+
+    &__logo {
+      font-size: 3.4rem;
+    }
+
+    &__nav ul {
+      gap: 4rem;
+    }
+  }
+}

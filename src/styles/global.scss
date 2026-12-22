@@ -1,0 +1,76 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --gutter: 2rem;
+  --header-height: 6rem;
+
+  @include tablet {
+    --gutter: 3.2rem;
+  }
+
+  @include desktop {
+    --gutter: 5rem;
+    --header-height: 6.4rem;
+  }
+}
+
+// 1rem = 10px (브라우저 기본값 16px 기준)
+html {
+  font-size: 0.625em;
+  scroll-behavior: smooth;
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: $font-base;
+  font-size: 1.6rem;
+  line-height: 1.4;
+  color: $color-secondary;
+  background: $color-background;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 4px;
+}
+
+// section은 화면 전체 너비, 내용은 inner의 공통 좌우 기준선에 맞춘다
+section {
+  display: flex;
+  position: relative;
+}
+
+.inner {
+  position: relative;
+  width: calc(100% - var(--gutter) * 2);
+  margin-inline: auto;
+}

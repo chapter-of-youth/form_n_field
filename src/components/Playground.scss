@@ -1,0 +1,9 @@
+@use '../styles/mixins' as *;
+
+.playground {
+  min-height: 48rem;
+
+  @include desktop {
+    min-height: 65rem;
+  }
+}

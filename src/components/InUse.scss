@@ -1,0 +1,9 @@
+@use '../styles/variables' as *;
+
+.in-use {
+  min-height: 100svh;
+
+  .inner {
+    border-top: 1px solid $color-secondary;
+  }
+}

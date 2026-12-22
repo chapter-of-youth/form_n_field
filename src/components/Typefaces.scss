@@ -1,0 +1,13 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.typefaces {
+  min-height: 80svh;
+  color: $color-white;
+  background: $color-primary;
+
+  // 시안 비율 2:1
+  @include desktop {
+    min-height: 50vw;
+  }
+}
