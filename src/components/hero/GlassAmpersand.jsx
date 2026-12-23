@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, MeshTransmissionMaterial } from '@react-three/drei'
-import { AdditiveBlending, BackSide, CanvasTexture, SRGBColorSpace } from 'three'
+import { AdditiveBlending, BackSide, CanvasTexture, Color, SRGBColorSpace, Vector3 } from 'three'
 import { createAmpersandGeometry } from './ampersandGeometry'
 import { drawBackdrop } from './drawBackdrop'
 
 const FPS = 30
+const FLOAT_RANGE = 10 // 위아래로 움직이는 폭(±px)
+const FLOAT_PERIOD = 7 // 한 번 왕복하는 시간(초)
+const ORBIT_PERIOD = 32 // 파란 점이 궤도를 한 바퀴 도는 시간(초)
 const FOV = 25
 const TILT = [0.24, -0.32, 0]
 const VIEW_HEIGHT = 8.87 // 캔버스 높이에 해당하는 3D 공간의 크기
@@ -45,14 +48,26 @@ function FrameTicker() {
 // 재질의 셰이더를 크리스털에 맞게 고친다
 // - 난수를 고정해 색 경계의 자글거림을 없앤다
 // - 색 분산과 명암을 획의 가장자리에만 걸어 가운데는 투명하게 남긴다
-function tuneGlass(material) {
+// - 궤도를 도는 두 점을 유리 너머에 비춘다. 글자 뒤로 지나가므로 곱해서 섞는다
+function tuneGlass(material, dots) {
   const compile = material.onBeforeCompile
   material.onBeforeCompile = (shader, renderer) => {
     compile(shader, renderer)
+    Object.assign(shader.uniforms, dots)
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', 'attribute vec3 stroke;\nvarying vec3 vStroke;\nvoid main() {\n  vStroke = stroke;')
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', 'varying vec3 vStroke;\nvoid main() {')
+      .replace('uniform sampler2D buffer;', 'uniform sampler2D buffer;\nuniform vec3 dots[2];\nuniform vec3 dotColor;\nuniform float dotAspect;')
+      .replace(
+        'return texture2D(buffer, fragCoord.xy);',
+        `vec4 behind = texture2D(buffer, fragCoord.xy);
+        for (int d = 0; d < 2; d++) {
+          float away = length((fragCoord - dots[d].xy) * vec2(dotAspect, 1.0));
+          behind.rgb *= mix(dotColor, vec3(1.0), smoothstep(dots[d].z * 0.9, dots[d].z * 1.1, away));
+        }
+        return behind;`,
+      )
       .replace('float randomCoords = rand(runningSeed++);', 'float randomCoords = 0.5;')
       .replace(
         'float aberration = chromaticAberration * sampleProgress;',
@@ -79,9 +94,30 @@ function tuneGlass(material) {
   material.needsUpdate = true
 }
 
+// 화면에 보이는 점의 위치를 유리 캔버스 기준 0~1 좌표로 옮긴다. z는 반지름
+function readDots(circles, canvas, dots) {
+  const frame = canvas.getBoundingClientRect()
+  circles.forEach((circle, i) => {
+    const rect = circle.getBoundingClientRect()
+    dots.dots.value[i].set(
+      (rect.left + rect.width / 2 - frame.left) / frame.width,
+      1 - (rect.top + rect.height / 2 - frame.top) / frame.height,
+      rect.width / 2 / frame.height,
+    )
+  })
+  dots.dotAspect.value = frame.width / frame.height
+}
+
 function Ampersand({ animated }) {
   const group = useRef(null)
   const glass = useRef(null)
+  const shadow = useRef(null)
+  const circles = useRef([])
+  const dots = useRef({
+    dots: { value: [new Vector3(), new Vector3()] },
+    dotColor: { value: new Color() },
+    dotAspect: { value: 1 },
+  })
   const canvas = useThree((state) => state.gl.domElement)
   const size = useThree((state) => state.size)
   const pixelRatio = useThree((state) => state.viewport.dpr)
@@ -108,17 +144,41 @@ function Ampersand({ animated }) {
     }
   }, [canvas, size.width, size.height, pixelRatio])
 
+  useEffect(() => {
+    const visual = canvas.closest('.hero__visual')
+    const image = visual.querySelector('.hero__shadow img')
+    shadow.current = image
+    circles.current = [...visual.querySelectorAll('.hero__orbit circle')]
+    dots.current.dotColor.value.set(getComputedStyle(circles.current[0]).fill)
+    return () => {
+      image.style.opacity = ''
+      image.style.transform = ''
+      circles.current.forEach((circle) => (circle.style.offsetDistance = ''))
+    }
+  }, [canvas])
+
   useLayoutEffect(() => {
-    if (backdrop && glass.current) tuneGlass(glass.current)
+    if (backdrop && glass.current) tuneGlass(glass.current, dots.current)
   }, [backdrop])
 
   useFrame(({ clock }) => {
+    if (animated) {
+      // 점도 유리와 같은 프레임에 움직여야 화면을 두 번 합성하지 않는다
+      const distance = `${(((clock.elapsedTime / ORBIT_PERIOD) % 1) * 100).toFixed(3)}%`
+      circles.current.forEach((circle) => (circle.style.offsetDistance = distance))
+    }
+    readDots(circles.current, canvas, dots.current)
+
     if (!animated || !group.current) return
-    const time = clock.elapsedTime
-    group.current.position.y = Math.sin(time * 0.9) * 0.09
-    group.current.rotation.x = Math.sin(time * 0.6) * 0.04
-    group.current.rotation.y = Math.sin(time * 0.45) * 0.06
-    group.current.rotation.z = Math.sin(time * 0.5) * 0.012
+    // 각도는 고정하고 위아래로만 움직인다. lift는 가장 낮을 때 -1, 가장 높을 때 1
+    const lift = Math.sin((clock.elapsedTime * Math.PI * 2) / FLOAT_PERIOD)
+    group.current.position.y = (lift * FLOAT_RANGE * VIEW_HEIGHT) / size.height
+
+    // 떠오르면 그림자가 옅고 넓어지고, 내려오면 진하고 작아진다
+    if (shadow.current) {
+      shadow.current.style.opacity = `calc(var(--shadow-opacity) * ${(1 - lift * 0.16).toFixed(3)})`
+      shadow.current.style.transform = `scale(${(1 + lift * 0.02).toFixed(4)})`
+    }
   })
 
   if (!backdrop) return null
