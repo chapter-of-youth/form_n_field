@@ -1,3 +1,130 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
 .hero {
   min-height: calc(100svh - var(--header-height));
+
+  .inner {
+    padding-block: 2.4rem;
+  }
+
+  // 글자가 실제로 차지하는 영역. 궤도 위치의 기준이 된다
+  &__visual {
+    display: grid;
+    position: relative;
+    isolation: isolate;
+  }
+
+  // 글자 뒤로 지나가는 파란 궤도
+  &__orbit {
+    position: absolute;
+    top: 53.7%;
+    left: 51.9%;
+    z-index: -1;
+    width: 94.3%;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+
+    ellipse {
+      fill: none;
+      stroke: $color-primary;
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+
+      @include desktop {
+        stroke-width: 1.5px;
+      }
+    }
+
+    // 작은 화면에서는 점이 너무 작아지지 않게 키운다
+    circle {
+      r: 7px;
+      fill: $color-primary;
+
+      @include tablet {
+        r: 3.6px;
+      }
+    }
+  }
+
+  // 글자 앞에 떠 있는 유리 &와, 글자 뒤 바닥에 맺히는 그림자는 같은 기준 틀을 쓴다
+  &__glass,
+  &__shadow {
+    position: absolute;
+    top: 46%;
+    left: 49.4%;
+    height: 114%;
+    aspect-ratio: 1.16;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  // 빛이 유리를 통과하는 경로를 계산해 구운 부드러운 그림자 이미지
+  &__shadow {
+    z-index: -1;
+
+    img {
+      position: absolute;
+      top: -10.9%;
+      left: -15.1%;
+      width: 136.1%;
+      height: 135.3%;
+      opacity: 0.7; // 그림자 농도
+    }
+  }
+
+  &__glass {
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: hero-float 7s ease-in-out infinite alternate;
+      }
+    }
+  }
+
+  // 음수 margin은 글자 위아래·좌우에 포함된 폰트 자체 여백을 상쇄한다
+  &__title {
+    display: flex;
+    flex-direction: column;
+    margin-block: -0.215em;
+    font-family: $font-display;
+    // 두 단어(약 1.24em)가 헤더를 뺀 한 화면 안에 들어오는 크기
+    font-size: min(42vw, calc((100svh - var(--header-height) - 4.8rem) / 1.24));
+    font-weight: 780;
+    font-optical-sizing: none;
+    font-variation-settings: 'wdth' 87.5, 'opsz' 900;
+    font-kerning: none;
+    line-height: 1;
+
+    .form {
+      align-self: flex-start;
+      margin-left: -0.02em;
+      letter-spacing: -0.04em;
+      transform: scaleX(0.71);
+      transform-origin: left center;
+    }
+
+    .field {
+      align-self: flex-end;
+      margin-top: -0.33em;
+      margin-right: 0.019em;
+      letter-spacing: -0.035em;
+      transform: scaleX(0.77);
+      transform-origin: right center;
+    }
+  }
+}
+
+@keyframes hero-float {
+  from {
+    transform: translateY(-1%);
+  }
+
+  to {
+    transform: translateY(1%);
+  }
 }
