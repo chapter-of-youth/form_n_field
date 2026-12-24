@@ -1,6 +1,23 @@
 @use '../styles/variables' as *;
 @use '../styles/mixins' as *;
 
+// 왼쪽부터 넓어지며 나타난다. 이미지는 눌리지 않고 보이는 폭만 늘어난다
+@keyframes in-use-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes in-use-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .in-use {
   overflow: clip; // 가장자리까지 따라온 목업이 가로 스크롤을 만들지 않게 한다
 
@@ -22,7 +39,8 @@
   }
 
   &__all,
-  &__link {
+  &__link,
+  &__next {
     display: inline-flex;
     align-items: center;
     gap: 0.3em;
@@ -60,10 +78,26 @@
     }
   }
 
+  // 서체별 슬라이드를 같은 자리에 겹쳐 둔다. 넘어가는 모션은 useSlides.js에 있다
+  &__slides {
+    --card-padding: 1.2rem; // 작아졌을 때 드러나는 카드의 안쪽 여백
+
+    display: grid;
+    column-gap: 1.2rem; // 작아졌을 때 카드 사이의 간격
+
+    @include tablet {
+      --card-padding: 2.4rem;
+
+      column-gap: 2.4rem;
+    }
+  }
+
   // 박스와 서체명, 목업이 움직이는 무대. 안의 크기는 모두 무대 기준(cqw, cqh)이고,
   // 무대 높이가 고정이라 박스가 커져도 아래 내용이 밀리지 않는다
   &__stage {
     --motion: 0.9s cubic-bezier(0.65, 0, 0.2, 1);
+    --reveal: 0.9s; // 목업이 바뀔 때 넓어지는 시간
+    --reveal-ease: cubic-bezier(0.65, 0, 0.2, 1);
     --snap: 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); // 살짝 지나쳤다가 제자리에 붙는다
 
     // 처음 배치. x, y는 왼쪽 위 모서리의 위치다
@@ -75,14 +109,31 @@
     --name-y: 98cqw;
     --name-size: 36cqw;
     --name-scale: 1;
+    --name-align: 0;
     --rest-x: 28cqw; // 목업이 처음 떠 있는 자리
     --rest-y: 128cqw;
     --rest-width: 44cqw;
     --info-y: 97cqw;
+    --info-size: clamp(1.6rem, 1.5cqw, 3rem);
 
     position: relative;
+    grid-area: 1 / 1;
     height: 150vw;
     container-type: size;
+
+    // 넘어가는 동안에만 옅은 카드가 드러난다. --card는 0~1
+    &::before {
+      position: absolute;
+      inset: calc(var(--card-padding) * -1);
+      background: color-mix(in srgb, $color-background, $color-secondary 5%);
+      border-radius: 1.6rem;
+      opacity: var(--card, 0);
+      content: '';
+    }
+
+    &.is-away {
+      visibility: hidden;
+    }
 
     @include tablet {
       --frame-x: 15.55cqw;
@@ -95,7 +146,7 @@
       --rest-x: 1.7cqw;
       --rest-y: 3cqh;
       --rest-width: 19.8cqw;
-      --info-y: 7.6cqw;
+      --info-y: 6.3cqw;
 
       // 커진 목업과 정보가 한 화면에 들어오는 높이
       height: clamp(42rem, calc(100svh - 15.4rem), 56vw);
@@ -115,7 +166,8 @@
         --frame-width: 68.4cqw;
         --frame-height: 100cqh;
         --name-x: 72cqw;
-        --name-y: 2.4cqw;
+        --name-y: 0cqw;
+        --name-align: 1; // 글자의 맨 위를 목업의 윗선에 맞춘다
         --name-scale: 0.22;
       }
 
@@ -125,12 +177,13 @@
     }
 
     @include desktop {
-      --info-y: 6.2cqw;
+      --info-y: 4.6cqw;
     }
 
     @media (prefers-reduced-motion: reduce) {
       --motion: 0s;
       --snap: 0s;
+      --reveal: 0s;
     }
   }
 
@@ -184,15 +237,18 @@
     width: max-content;
     font-size: var(--name-size);
     pointer-events: none;
-    translate: var(--name-x) var(--name-y);
+    translate: var(--name-x)
+      calc(var(--name-y) + var(--name-align) * var(--rise) * var(--name-scale) * 1em);
     scale: var(--name-scale);
     transform-origin: left top;
     transition:
       translate var(--motion),
       scale var(--motion);
 
-    // line-height는 글자의 밑선이 상자 아래에 닿는 값이다
+    // line-height는 글자의 밑선이 상자 아래에 닿는 값이고, --rise는 글자가 상자 위로 나온 높이(em)다
     &.is-elise {
+      --rise: 0.28;
+
       font-family: $font-elise;
       font-weight: 700;
       font-optical-sizing: none;
@@ -200,30 +256,162 @@
       line-height: 0.725;
       letter-spacing: -0.02em;
     }
+
+    &.is-mono {
+      --rise: 0.08;
+
+      font-family: $font-mono;
+      line-height: 0.647;
+    }
+
+    &.is-mellow {
+      --rise: 0.1;
+
+      font-family: $font-mellow;
+      line-height: 0.682;
+    }
+
+    &.is-forma {
+      --rise: 0;
+
+      font-family: $font-copy;
+      font-weight: 700;
+      line-height: 0.7;
+      letter-spacing: -0.03em;
+    }
   }
 
   // 커진 뒤 서체명 아래에 나타나는 정보
   &__info {
-    position: absolute;
     top: var(--info-y);
     left: var(--name-x);
-    visibility: hidden;
-    font-size: clamp(1.6rem, 1.5cqw, 3rem);
+    font-size: var(--info-size);
     line-height: 1.45;
+
+    // 목업이 바뀌면 달라진 줄만 새로 나타난다
+    p {
+      font-size: 0.875em;
+      animation: in-use-fade 0.5s 0.3s backwards;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+
+  &__info,
+  &__thumbs,
+  &__next {
+    position: absolute;
+    visibility: hidden;
     opacity: 0;
     translate: 0 1.2rem;
 
     .is-expanded & {
-      visibility: visible;
+      visibility: inherit;
       opacity: 1;
       translate: 0;
       transition:
-        opacity 0.5s 0.75s,
-        translate 0.5s 0.75s;
+        opacity 0.5s var(--delay, 0.75s),
+        translate 0.5s var(--delay, 0.75s),
+        color 0.2s;
     }
 
     @media (prefers-reduced-motion: reduce) {
       transition: none !important;
+    }
+  }
+
+  // 같은 서체를 쓴 다른 목업. 정보 아래에 놓이고 정보보다 조금 늦게 나타난다
+  &__thumbs {
+    --delay: 0.9s;
+
+    display: grid;
+    top: 124cqw;
+    right: 0;
+    left: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+
+    @include tablet {
+      --info-end: calc(var(--info-y) + var(--info-size) * 4.35 + 2.4rem); // 정보 세 줄과 여백
+      --bottom: calc(var(--info-size) * 1.45 + 2.4rem); // Next Typeface가 들어갈 자리
+      // 창이 낮으면 정보를 침범하지 않도록 남는 높이만큼 줄어든다
+      --height: min(7.8cqw, (100cqh - var(--info-end) - var(--bottom) - 1.2rem) / 2);
+
+      top: max(62cqh - var(--height) - 0.6rem, var(--info-end)); // 62cqh가 두 썸네일의 가운데
+      left: 72cqw;
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__thumb {
+    position: relative;
+    aspect-ratio: 2.2;
+    overflow: hidden;
+    container-type: inline-size;
+    grid-area: 1 / var(--slot);
+
+    @include tablet {
+      grid-area: var(--slot) / 1;
+      aspect-ratio: auto;
+      height: var(--height);
+    }
+
+    // 크게 보이는 목업의 썸네일은 숨긴다
+    &.is-current {
+      visibility: hidden;
+    }
+
+    button {
+      position: absolute;
+      inset: 0;
+
+      &:focus-visible {
+        outline-offset: -0.4rem;
+      }
+    }
+
+    // 흐려진 가장자리가 보이지 않도록 이미지를 썸네일보다 크게 깐다
+    img {
+      position: absolute;
+      top: max(50% - var(--focus-y) * 67.5cqw, 105% - 67.5cqw);
+      left: -10cqw;
+      width: 120cqw;
+      max-width: none;
+      height: 67.5cqw; // 16:9 이미지의 높이
+      filter: blur(max(0.3rem, 1.6cqw));
+      transition: filter 0.4s;
+    }
+
+    &:hover img,
+    &:has(:focus-visible) img {
+      filter: blur(0);
+    }
+  }
+
+  &__next {
+    --delay: 1.05s;
+
+    bottom: -1rem; // 누르는 영역만큼 내려 글자가 목업의 밑선에 맞는다
+    left: 0;
+    margin-block: 0;
+    padding-inline: 0;
+    font-size: var(--info-size);
+    line-height: 1;
+    white-space: nowrap;
+
+    @include tablet {
+      left: 72cqw;
+      font-size: min(var(--info-size), 2cqw);
+    }
+
+    strong {
+      font-weight: 700;
+    }
+
+    &:hover svg {
+      transform: translateX(0.3rem);
     }
   }
 
@@ -254,10 +442,19 @@
     }
 
     img {
-      display: block;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+
+      &.is-current {
+        z-index: 1;
+      }
+
+      &.is-revealing {
+        animation: in-use-reveal var(--reveal) var(--reveal-ease);
+      }
     }
 
     .is-docked &,
