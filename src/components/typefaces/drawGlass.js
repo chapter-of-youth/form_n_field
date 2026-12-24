@@ -22,7 +22,8 @@ uniform sampler2D image;
 uniform vec2 size;          // 화면 크기 (CSS px)
 uniform float ratio;        // 기기 픽셀 비율
 uniform float unit;         // 1920px 화면 대비 배율
-uniform float texels;       // 이미지 한 변의 픽셀 수
+uniform float texels;       // 이미지 너비의 픽셀 수
+uniform float aspect;       // 이미지의 높이 / 너비
 uniform int count;
 uniform vec4 objects[MAX_OBJECTS]; // 중심 x, y, 너비, 회전(rad)
 uniform float blur, bump, refraction, relief;
@@ -68,7 +69,7 @@ void main() {
   for (int o = 0; o < count; o++) {
     vec4 object = objects[o];
     vec2 local = through - object.xy;
-    float reach = object.z * 0.75 + blur * unit;
+    float reach = object.z * 0.5 * length(vec2(1.0, aspect)) + blur * unit;
     if (dot(local, local) > reach * reach) continue;
 
     float c = cos(object.w), s = sin(object.w);
@@ -78,7 +79,7 @@ void main() {
       float r = sqrt((float(i) + 0.5) / float(TAPS)) * blur * unit;
       float a = float(i) * 2.3999632 + spin;
       vec2 q = local + r * vec2(cos(a), sin(a));
-      vec2 uv = vec2(c * q.x + s * q.y, c * q.y - s * q.x) / object.z + 0.5;
+      vec2 uv = vec2(c * q.x + s * q.y, c * q.y - s * q.x) / (object.z * vec2(1.0, aspect)) + 0.5;
       vec2 inside = step(0.0, uv) * step(uv, vec2(1.0));
       layer += textureLod(image, uv, lod) * inside.x * inside.y;
     }
@@ -115,7 +116,7 @@ function createProgram(gl) {
   return null
 }
 
-// 정사각형 이미지 한 장으로 그리기 함수를 만든다. WebGL을 쓸 수 없으면 null을 돌려준다
+// 이미지 한 장으로 그리기 함수를 만든다. WebGL을 쓸 수 없으면 null을 돌려준다
 export function createGlass(canvas, image) {
   const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true })
   const program = gl && createProgram(gl)
@@ -145,6 +146,7 @@ export function createGlass(canvas, image) {
       gl.uniform1f(at('ratio'), ratio)
       gl.uniform1f(at('unit'), Math.max(width / 1920, 0.5))
       gl.uniform1f(at('texels'), image.naturalWidth)
+      gl.uniform1f(at('aspect'), image.naturalHeight / image.naturalWidth)
       gl.uniform1i(at('count'), objects.length)
       gl.uniform4fv(at('objects'), objects.flat())
       Object.entries(GLASS).forEach(([name, value]) => gl.uniform1f(at(name), value))

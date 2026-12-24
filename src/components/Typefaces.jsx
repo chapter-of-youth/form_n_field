@@ -3,7 +3,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
 import useMediaQuery from '../hooks/useMediaQuery'
-import FormaVisual from './typefaces/FormaVisual'
+import TypefaceVisual from './typefaces/TypefaceVisual'
+import { VISUALS } from './typefaces/visuals'
 import './Typefaces.scss'
 
 // id는 Typefaces.scss의 슬라이드 배경색 이름과 같다
@@ -41,8 +42,8 @@ function Typefaces() {
                   </p>
                 </div>
 
-                {/* TODO: 나머지 서체의 비주얼 */}
-                {id === 'forma' && <FormaVisual name={name} />}
+                {/* TODO: Mono와 Mellow의 비주얼 */}
+                {VISUALS[id] && <TypefaceVisual name={name} {...VISUALS[id]} />}
 
                 {/* TODO: 상세 페이지 주소가 정해지면 교체 */}
                 <a className="typefaces__link" href={`#${id}`}>

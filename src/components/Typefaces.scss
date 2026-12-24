@@ -80,7 +80,7 @@ $slide-colors: (
       }
 
       @include desktop {
-        gap: 5rem;
+        gap: clamp(2.4rem, 2.6vw, 5rem);
       }
     }
 
@@ -106,18 +106,14 @@ $slide-colors: (
     }
   }
 
-  // 글자가 공통 좌우 기준선 사이를 꽉 채우는 크기 (cqw는 .inner 너비 기준)
+  // 크기와 여백은 아래 서체별 설정에서 정한다. 윤곽선은 서체명과 같은 자리에 겹친다
   &__name,
   &__outline {
-    margin: 2.4rem 0 0 -0.0625em; // 왼쪽은 F에 포함된 폰트 자체 여백을 상쇄한다
-    font-size: 32.5cqw;
+    margin: var(--name-margin);
+    font-size: var(--name-size);
   }
 
   &__name {
-    font-family: $font-copy;
-    font-weight: 700;
-    line-height: 0.7; // 대문자 높이만큼만 자리를 차지하게 한다
-    letter-spacing: -0.04em;
     white-space: nowrap;
   }
 
@@ -133,7 +129,6 @@ $slide-colors: (
 
   &__outline {
     display: block;
-    height: 0.7em;
     overflow: visible;
     fill: none;
     stroke: $color-white;
@@ -193,6 +188,19 @@ $slide-colors: (
     }
   }
 
+  // 서체별 설정. cqw는 .inner 너비 기준이고, line-height는 글자의 밑선이 상자 아래에 닿는 값이다
+  .is-forma {
+    --name-size: 32.5cqw; // 글자가 공통 좌우 기준선 사이를 꽉 채운다
+    --name-margin: 2.4rem 0 0 -0.0625em; // 왼쪽은 F에 포함된 폰트 자체 여백을 상쇄한다
+
+    .typefaces__name {
+      font-family: $font-copy;
+      font-weight: 700;
+      line-height: 0.7;
+      letter-spacing: -0.04em;
+    }
+  }
+
   // 사과 배치: 왼쪽, 오른쪽, 가운데 순
   .is-forma img {
     &:nth-of-type(1) {
@@ -233,6 +241,83 @@ $slide-colors: (
         left: 19%;
         width: 55%;
       }
+    }
+  }
+
+  .is-elise {
+    --name-size: 45.7cqw;
+    --name-margin: 0.34em auto 0; // É의 악센트가 상단 정보와 겹치지 않는 간격
+
+    @include desktop {
+      --name-size: 28cqw;
+      --name-margin: 0.21em auto 0;
+    }
+
+    .typefaces__name {
+      font-family: $font-elise;
+      font-weight: 700;
+      font-optical-sizing: none;
+      font-variation-settings: 'opsz' 28; // 가는 획이 작은 화면에서도 끊기지 않는 굵기
+      line-height: 0.725;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  // 백합 배치: 왼쪽, 가운데 순
+  .is-elise img {
+    &:nth-of-type(1) {
+      top: 40%;
+      left: -80%;
+      width: 110%;
+    }
+
+    &:nth-of-type(2) {
+      top: 34%;
+      left: -15%;
+      width: 130%;
+
+      @include tablet {
+        left: 0;
+        width: 100%;
+      }
+    }
+
+    @include desktop {
+      &:nth-of-type(1) {
+        top: 36%;
+        left: -23%;
+        width: 50%;
+        rotate: 14deg;
+      }
+
+      &:nth-of-type(2) {
+        top: 34%;
+        left: 24%;
+        width: 95%;
+        rotate: -10deg;
+      }
+    }
+  }
+
+  // 흰 꽃잎이 덮는 아래 양쪽 모서리를 배경색으로 눌러 링크와 화살표가 보이게 한다
+  .is-elise .typefaces__objects::after {
+    @include desktop {
+      position: absolute;
+      inset: auto 0 0;
+      height: 18rem;
+      content: '';
+      background:
+        radial-gradient(
+          20rem 12rem at 13rem calc(100% - 5rem),
+          var(--slide-color) 20%,
+          transparent
+        ),
+        radial-gradient(
+          18rem 12rem at calc(100% - 11rem) calc(100% - 5rem),
+          var(--slide-color) 20%,
+          transparent
+        );
+      opacity: 0.75;
     }
   }
 
