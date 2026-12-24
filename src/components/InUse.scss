@@ -67,10 +67,10 @@
     --snap: 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); // 살짝 지나쳤다가 제자리에 붙는다
 
     // 처음 배치. x, y는 왼쪽 위 모서리의 위치다
-    --frame-x: 13cqw;
-    --frame-y: 26cqw;
-    --frame-width: 74cqw;
-    --frame-height: 49.3cqw;
+    --frame-x: 18.5cqw;
+    --frame-y: 29.7cqw;
+    --frame-width: 63cqw;
+    --frame-height: 42cqw;
     --name-x: calc(50cqw - 50%);
     --name-y: 98cqw;
     --name-size: 36cqw;
@@ -85,10 +85,10 @@
     container-type: size;
 
     @include tablet {
-      --frame-x: 13.6cqw;
-      --frame-y: calc(50cqh - 8.8cqw);
-      --frame-width: 26.4cqw;
-      --frame-height: 17.6cqw;
+      --frame-x: 15.55cqw;
+      --frame-y: calc(50cqh - 7.5cqw);
+      --frame-width: 22.5cqw;
+      --frame-height: 15cqw;
       --name-x: calc(68.6cqw - 50%);
       --name-y: calc(50cqh - 50%);
       --name-size: 18cqw;
