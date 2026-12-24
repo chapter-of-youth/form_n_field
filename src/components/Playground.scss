@@ -2,14 +2,14 @@
 @use '../styles/mixins' as *;
 
 .playground {
-  padding-block: 9.6rem;
+  padding-block: 7.2rem;
 
   @include tablet {
-    padding-block: 12rem;
+    padding-block: 9.6rem;
   }
 
   @include desktop {
-    padding-block: clamp(14rem, 9.5vw, 24rem);
+    padding-block: clamp(10.4rem, 7vw, 18rem);
   }
 
   // 자리가 모자라면 컨트롤이 제목 아래로 내려간다

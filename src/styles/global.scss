@@ -59,6 +59,18 @@ button {
   cursor: pointer;
 }
 
+// 글자를 드래그할 때 장식 이미지까지 선택 색으로 덮이지 않게 한다
+img,
+svg,
+canvas {
+  user-select: none;
+}
+
+::selection {
+  color: $color-white;
+  background: $color-primary;
+}
+
 :focus-visible {
   outline: 2px solid $color-primary;
   outline-offset: 4px;

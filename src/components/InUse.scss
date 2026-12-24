@@ -1,9 +1,175 @@
 @use '../styles/variables' as *;
+@use '../styles/mixins' as *;
 
 .in-use {
-  min-height: 100svh;
-
   .inner {
+    padding-bottom: 4.8rem;
     border-top: 1px solid $color-secondary;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+    padding-block: 2rem;
+
+    @include desktop {
+      padding-block: 2.8rem;
+    }
+  }
+
+  &__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    margin-block: -1rem;
+    padding-block: 1rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: color 0.2s;
+
+    svg {
+      width: 1.1em;
+      height: 1.1em;
+      transition: transform 0.2s;
+    }
+
+    &:hover,
+    &:active {
+      color: $color-primary;
+    }
+
+    &:hover svg {
+      transform: translate(0.2rem, -0.2rem);
+    }
+
+    @include tablet {
+      font-size: 1.6rem;
+    }
+
+    @include desktop {
+      font-size: clamp(1.8rem, 1.2vw, 2.4rem);
+    }
+  }
+
+  // 박스와 서체명이 움직이는 무대. 안의 크기는 모두 무대 기준(cqw, cqh)이고,
+  // 무대 높이가 고정이라 박스가 커져도 아래 내용이 밀리지 않는다
+  &__stage {
+    --motion: 0.9s cubic-bezier(0.65, 0, 0.2, 1);
+
+    // 처음 배치. x, y는 박스의 왼쪽 위 모서리와 서체명의 위치다
+    --frame-x: 13cqw;
+    --frame-y: 26cqw;
+    --frame-width: 74cqw;
+    --frame-height: 49.3cqw;
+    --name-x: calc(50cqw - 50%);
+    --name-y: 98cqw;
+    --name-size: 36cqw;
+    --name-scale: 1;
+
+    position: relative;
+    height: 150vw;
+    container-type: size;
+
+    @include tablet {
+      --frame-x: 13.6cqw;
+      --frame-y: calc(50cqh - 8.8cqw);
+      --frame-width: 26.4cqw;
+      --frame-height: 17.6cqw;
+      --name-x: calc(68.6cqw - 50%);
+      --name-y: calc(50cqh - 50%);
+      --name-size: 18cqw;
+
+      // 커진 목업과 정보가 한 화면에 들어오는 높이
+      height: clamp(42rem, calc(100svh - 15.4rem), 56vw);
+    }
+
+    // 목업이 안착한 뒤의 배치
+    &.is-expanded {
+      --frame-x: 0cqw;
+      --frame-y: 0cqw;
+      --frame-width: 100cqw;
+      --frame-height: 75cqw;
+      --name-x: 0cqw;
+      --name-y: 86cqw;
+      --name-scale: 0.24;
+
+      @include tablet {
+        --frame-width: 68.4cqw;
+        --frame-height: 100cqh;
+        --name-x: 72cqw;
+        --name-y: 2.4cqw;
+        --name-scale: 0.22;
+      }
+
+      @include desktop {
+        --name-scale: 0.16;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      --motion: 0s;
+    }
+  }
+
+  &__frame {
+    display: grid;
+    position: absolute;
+    top: 0;
+    left: 0;
+    place-items: center;
+    width: var(--frame-width);
+    height: var(--frame-height);
+    font-size: clamp(1.8rem, 2cqw, 3.6rem);
+    color: $color-primary;
+    translate: var(--frame-x) var(--frame-y);
+    transition:
+      translate var(--motion),
+      width var(--motion),
+      height var(--motion);
+
+    svg {
+      position: absolute;
+      inset: 0.2rem; // 선 굵기의 절반만큼 들여 바깥쪽이 박스 크기와 맞는다
+      width: calc(100% - 0.4rem);
+      height: calc(100% - 0.4rem);
+      overflow: visible;
+    }
+
+    rect {
+      fill: none;
+      stroke: $color-primary;
+      stroke-width: clamp(3px, 0.26vw, 6px);
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1; // 네 모서리에 점선 조각이 걸리는 위치
+    }
+  }
+
+  // 글자 크기 대신 scale을 바꿔 매 프레임 글자를 다시 배치하지 않는다
+  &__name {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    font-size: var(--name-size);
+    pointer-events: none;
+    translate: var(--name-x) var(--name-y);
+    scale: var(--name-scale);
+    transform-origin: left top;
+    transition:
+      translate var(--motion),
+      scale var(--motion);
+
+    // line-height는 글자의 밑선이 상자 아래에 닿는 값이다
+    &.is-elise {
+      font-family: $font-elise;
+      font-weight: 700;
+      font-optical-sizing: none;
+      font-variation-settings: 'opsz' 28; // Typefaces 슬라이드와 같은 가는 획의 굵기
+      line-height: 0.725;
+      letter-spacing: -0.02em;
+    }
   }
 }
