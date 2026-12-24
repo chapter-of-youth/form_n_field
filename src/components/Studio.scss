@@ -48,6 +48,18 @@
     }
   }
 
+  // 꽉 찬 앞뒤 섹션 사이에서 숨을 고르도록 본문만 공통 기준선보다 안쪽으로 모은다
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    @include desktop {
+      width: min(100%, max(75vw, 84rem));
+      margin-inline: auto;
+    }
+  }
+
   &__copy {
     display: grid;
     align-items: center;
@@ -61,6 +73,10 @@
 
     @include tablet {
       font-size: min(6.3vw, 13svh);
+    }
+
+    @include desktop {
+      font-size: min(5.4vw, 13svh);
     }
   }
 
@@ -79,7 +95,7 @@
     }
 
     @include desktop {
-      column-gap: 6vw;
+      column-gap: 5vw;
     }
   }
 
@@ -135,7 +151,7 @@
     letter-spacing: -0.02em;
 
     @include desktop {
-      font-size: clamp(2rem, 1.8vw, 3.6rem);
+      font-size: clamp(1.8rem, 1.55vw, 3.2rem);
     }
   }
 
@@ -151,7 +167,7 @@
     transition: color 0.2s;
 
     @include desktop {
-      font-size: clamp(1.8rem, 1.5vw, 3rem);
+      font-size: clamp(1.8rem, 1.3vw, 2.6rem);
     }
 
     svg {

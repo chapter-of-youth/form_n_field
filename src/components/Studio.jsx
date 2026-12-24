@@ -23,21 +23,23 @@ function Studio() {
           </p>
         </div>
 
-        <div className="studio__copy">
-          <TrueFocus lines={COPY} initial="are seen" />
-        </div>
+        <div className="studio__content">
+          <div className="studio__copy">
+            <TrueFocus lines={COPY} initial="are seen" />
+          </div>
 
-        <div className="studio__info">
-          <GlyphOutline />
-          <div className="studio__body">
-            <p className="studio__about">
-              Form &amp; Field is an independent type studio based in Seoul. We design typefaces
-              for books, brands and screens.
-            </p>
-            <a className="studio__link" href="#typefaces">
-              Explore typefaces
-              <ArrowDown aria-hidden="true" />
-            </a>
+          <div className="studio__info">
+            <GlyphOutline />
+            <div className="studio__body">
+              <p className="studio__about">
+                Form &amp; Field is an independent type studio based in Seoul. We design typefaces
+                for books, brands and screens.
+              </p>
+              <a className="studio__link" href="#typefaces">
+                Explore typefaces
+                <ArrowDown aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
