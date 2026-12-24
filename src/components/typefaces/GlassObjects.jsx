@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createGlass } from './drawGlass'
 
-// 같은 이미지를 count번 놓고 그 위에 요철 유리를 덮는다. 위치와 크기, 회전은 Typefaces.scss에서 정한다
-function GlassObjects({ src, count }) {
+// 이미지를 순서대로 놓고 그 위에 요철 유리를 덮는다. 위치와 크기, 회전은 Typefaces.scss에서 정한다
+function GlassObjects({ images: srcs }) {
   const rootRef = useRef(null)
   const canvasRef = useRef(null)
   const [isGlass, setIsGlass] = useState(false)
@@ -11,6 +11,10 @@ function GlassObjects({ src, count }) {
     const root = rootRef.current
     const canvas = canvasRef.current
     const images = [...root.querySelectorAll('img')]
+    // 여러 번 쓰는 이미지도 한 번만 올린다
+    const uniqueSrcs = [...new Set(srcs)]
+    const sources = srcs.map((src) => uniqueSrcs.indexOf(src))
+    const uniqueImages = uniqueSrcs.map((src) => images[srcs.indexOf(src)])
     let glass = null
     let isDisposed = false
 
@@ -22,7 +26,7 @@ function GlassObjects({ src, count }) {
         image.offsetWidth,
         ((parseFloat(getComputedStyle(image).rotate) || 0) * Math.PI) / 180,
       ])
-      glass.draw(root.clientWidth, root.clientHeight, objects)
+      glass.draw(root.clientWidth, root.clientHeight, objects, sources)
     }
     const observer = new ResizeObserver(draw)
 
@@ -33,11 +37,10 @@ function GlassObjects({ src, count }) {
     }
     canvas.addEventListener('webglcontextlost', fallback)
 
-    images[0]
-      .decode()
+    Promise.all(uniqueImages.map((image) => image.decode()))
       .then(() => {
         if (isDisposed) return
-        glass = createGlass(canvas, images[0])
+        glass = createGlass(canvas, uniqueImages)
         if (!glass) return
         observer.observe(root)
         setIsGlass(true)
@@ -50,7 +53,7 @@ function GlassObjects({ src, count }) {
       canvas.removeEventListener('webglcontextlost', fallback)
       glass?.dispose()
     }
-  }, [src])
+  }, [srcs])
 
   return (
     <div
@@ -58,7 +61,7 @@ function GlassObjects({ src, count }) {
       className={`typefaces__objects${isGlass ? ' is-glass' : ''}`}
       aria-hidden="true"
     >
-      {Array.from({ length: count }, (_, index) => (
+      {srcs.map((src, index) => (
         <img key={index} src={src} alt="" draggable="false" />
       ))}
       <canvas ref={canvasRef} />

@@ -42,8 +42,7 @@ function Typefaces() {
                   </p>
                 </div>
 
-                {/* TODO: Mono와 Mellow의 비주얼 */}
-                {VISUALS[id] && <TypefaceVisual name={name} {...VISUALS[id]} />}
+                <TypefaceVisual name={name} {...VISUALS[id]} />
 
                 {/* TODO: 상세 페이지 주소가 정해지면 교체 */}
                 <a className="typefaces__link" href={`#${id}`}>

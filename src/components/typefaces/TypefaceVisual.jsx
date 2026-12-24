@@ -5,13 +5,13 @@ import FocusBoxes from './FocusBoxes'
 // 좁은 화면에서는 스크롤할 자리가 남도록 박스의 최대 크기를 제한한다
 const COMPACT_MAX = [0.8, 0.45]
 
-function TypefaceVisual({ name, image, count, outline, boxes, compactBoxes }) {
+function TypefaceVisual({ name, images, outline, boxes, compactBoxes }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
 
   return (
     <>
       <h2 className="typefaces__name">{name}</h2>
-      <GlassObjects src={image} count={count} />
+      <GlassObjects images={images} />
 
       <FocusBoxes
         key={isDesktop ? 'desktop' : 'compact'}
@@ -29,7 +29,7 @@ function TypefaceVisual({ name, image, count, outline, boxes, compactBoxes }) {
           <path className="ends" d={outline.HANDLE_ENDS} />
           <path className="anchors" d={outline.ANCHORS} />
         </svg>
-        {Array.from({ length: count }, (_, index) => (
+        {images.map((image, index) => (
           <img key={index} src={image} alt="" draggable="false" />
         ))}
       </FocusBoxes>

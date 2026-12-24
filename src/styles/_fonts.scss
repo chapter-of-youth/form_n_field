@@ -1,0 +1,8 @@
+// 직접 가지고 있는 폰트. 구글 폰트는 index.html에서 불러온다
+@font-face {
+  font-family: 'LOTTERIA CHAB';
+  src: url('../assets/fonts/LOTTERIACHAB.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

@@ -1,16 +1,20 @@
 import appleImage from '../../assets/typefaces/typeface-forma-apple.webp'
 import lilyImage from '../../assets/typefaces/typeface-elise-lilly.webp'
+import metalImage from '../../assets/typefaces/typeface-mono-metal.webp'
+import pinkBalloon from '../../assets/typefaces/typeface-mellow-balloon1.webp'
+import magentaBalloon from '../../assets/typefaces/typeface-mellow-balloon2.webp'
 import * as formaOutline from './formaOutline'
 import * as eliseOutline from './eliseOutline'
+import * as monoOutline from './monoOutline'
+import * as mellowOutline from './mellowOutline'
 
 // 서체별 비주얼. 오브젝트의 위치와 서체명의 크기는 Typefaces.scss에서 정한다
-// count: 같은 이미지를 놓는 횟수
+// images: 놓는 순서대로 쓰는 이미지. 뒤에 있을수록 위에 겹치고, 한 서체에 최대 두 종류 여섯 개까지 쓴다
 // boxes: 포커싱 박스의 처음 위치 [x, y, 너비, 높이]. 슬라이드에 대한 비율이다
 // compactBoxes: 태블릿과 모바일에서 쓰는 박스
 export const VISUALS = {
   forma: {
-    image: appleImage,
-    count: 3,
+    images: [appleImage, appleImage, appleImage],
     outline: formaOutline,
     // 글자 o와 사과 윗면, 글자 m과 사과 꼭지, 사과 껍질
     boxes: [
@@ -24,8 +28,7 @@ export const VISUALS = {
     ],
   },
   elise: {
-    image: lilyImage,
-    count: 2,
+    images: [lilyImage, lilyImage],
     outline: eliseOutline,
     // 글자 l과 꽃잎 끝, 글자 e와 꽃잎, 수술과 암술
     boxes: [
@@ -36,6 +39,41 @@ export const VISUALS = {
     compactBoxes: [
       [0.27, 0.17, 0.3, 0.23],
       [0.27, 0.43, 0.5, 0.2],
+    ],
+  },
+  mono: {
+    images: [metalImage, metalImage, metalImage],
+    outline: monoOutline,
+    // 글자 M과 큐브 모서리, 글자 n과 큐브 윗면, 큐브 모서리 확대
+    boxes: [
+      [0.105, 0.36, 0.205, 0.26],
+      [0.55, 0.19, 0.213, 0.45],
+      [0.27, 0.66, 0.27, 0.21],
+    ],
+    compactBoxes: [
+      [0.55, 0.12, 0.204, 0.32],
+      [0.17, 0.55, 0.5, 0.2],
+    ],
+  },
+  mellow: {
+    images: [
+      pinkBalloon,
+      pinkBalloon,
+      magentaBalloon,
+      pinkBalloon,
+      magentaBalloon,
+      magentaBalloon,
+    ],
+    outline: mellowOutline,
+    // 글자 e와 풍선 윗면, 글자 w와 진분홍 풍선, 풍선 매듭
+    boxes: [
+      [0.243, 0.33, 0.16, 0.33],
+      [0.772, 0.15, 0.21, 0.46],
+      [0.41, 0.74, 0.235, 0.2],
+    ],
+    compactBoxes: [
+      [0.76, 0.115, 0.2, 0.36],
+      [0.36, 0.62, 0.5, 0.2],
     ],
   },
 }

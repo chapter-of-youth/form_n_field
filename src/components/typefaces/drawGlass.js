@@ -18,14 +18,13 @@ precision highp float;
 const int MAX_OBJECTS = 6;
 const int TAPS = 28;
 
-uniform sampler2D image;
+uniform sampler2D image0, image1;
 uniform vec2 size;          // 화면 크기 (CSS px)
 uniform float ratio;        // 기기 픽셀 비율
 uniform float unit;         // 1920px 화면 대비 배율
-uniform float texels;       // 이미지 너비의 픽셀 수
-uniform float aspect;       // 이미지의 높이 / 너비
 uniform int count;
 uniform vec4 objects[MAX_OBJECTS]; // 중심 x, y, 너비, 회전(rad)
+uniform vec3 sources[MAX_OBJECTS]; // 이미지 번호, 이미지 너비의 픽셀 수, 이미지의 높이 / 너비
 uniform float blur, bump, refraction, relief;
 out vec4 color;
 
@@ -68,6 +67,8 @@ void main() {
   vec4 sum = vec4(0.0);
   for (int o = 0; o < count; o++) {
     vec4 object = objects[o];
+    bool isFirst = sources[o].x < 0.5;
+    float texels = sources[o].y, aspect = sources[o].z;
     vec2 local = through - object.xy;
     float reach = object.z * 0.5 * length(vec2(1.0, aspect)) + blur * unit;
     if (dot(local, local) > reach * reach) continue;
@@ -81,7 +82,8 @@ void main() {
       vec2 q = local + r * vec2(cos(a), sin(a));
       vec2 uv = vec2(c * q.x + s * q.y, c * q.y - s * q.x) / (object.z * vec2(1.0, aspect)) + 0.5;
       vec2 inside = step(0.0, uv) * step(uv, vec2(1.0));
-      layer += textureLod(image, uv, lod) * inside.x * inside.y;
+      vec4 texel = isFirst ? textureLod(image0, uv, lod) : textureLod(image1, uv, lod);
+      layer += texel * inside.x * inside.y;
     }
     layer /= float(TAPS);
     sum = layer + sum * (1.0 - layer.a);
@@ -116,26 +118,31 @@ function createProgram(gl) {
   return null
 }
 
-// 이미지 한 장으로 그리기 함수를 만든다. WebGL을 쓸 수 없으면 null을 돌려준다
-export function createGlass(canvas, image) {
+// 이미지(최대 두 종류)로 그리기 함수를 만든다. WebGL을 쓸 수 없으면 null을 돌려준다
+export function createGlass(canvas, images) {
   const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true })
   const program = gl && createProgram(gl)
   if (!program) return null
 
-  const texture = gl.createTexture()
-  gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-  gl.generateMipmap(gl.TEXTURE_2D)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  const textures = images.map((image, index) => {
+    const texture = gl.createTexture()
+    gl.activeTexture(gl.TEXTURE0 + index)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    return texture
+  })
 
   const at = (name) => gl.getUniformLocation(program, name)
 
   return {
     // objects: [중심 x, 중심 y, 너비, 회전(rad)]의 배열
-    draw(width, height, objects) {
+    // sources: 각 오브젝트가 쓰는 images의 번호
+    draw(width, height, objects, sources) {
       const ratio = Math.min(window.devicePixelRatio, 2)
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
@@ -145,15 +152,22 @@ export function createGlass(canvas, image) {
       gl.uniform2f(at('size'), width, canvas.height / ratio)
       gl.uniform1f(at('ratio'), ratio)
       gl.uniform1f(at('unit'), Math.max(width / 1920, 0.5))
-      gl.uniform1f(at('texels'), image.naturalWidth)
-      gl.uniform1f(at('aspect'), image.naturalHeight / image.naturalWidth)
+      gl.uniform1i(at('image0'), 0)
+      gl.uniform1i(at('image1'), images.length - 1)
       gl.uniform1i(at('count'), objects.length)
       gl.uniform4fv(at('objects'), objects.flat())
+      gl.uniform3fv(
+        at('sources'),
+        sources.flatMap((index) => {
+          const { naturalWidth, naturalHeight } = images[index]
+          return [index, naturalWidth, naturalHeight / naturalWidth]
+        }),
+      )
       Object.entries(GLASS).forEach(([name, value]) => gl.uniform1f(at(name), value))
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
     dispose() {
-      gl.deleteTexture(texture)
+      textures.forEach((texture) => gl.deleteTexture(texture))
       gl.deleteProgram(program)
     },
   }
