@@ -1,9 +1,261 @@
+@use '../styles/variables' as *;
 @use '../styles/mixins' as *;
 
 .playground {
-  min-height: 48rem;
+  padding-block: 9.6rem;
+
+  @include tablet {
+    padding-block: 12rem;
+  }
 
   @include desktop {
-    min-height: 65rem;
+    padding-block: clamp(14rem, 9.5vw, 24rem);
+  }
+
+  // 자리가 모자라면 컨트롤이 제목 아래로 내려간다
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2.4rem 8rem;
+  }
+
+  // 모바일은 두 줄, 태블릿부터 한 줄
+  &__controls {
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem 3.2rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.3;
+
+    @include tablet {
+      grid-template-columns: auto auto 1fr 1fr;
+      gap: 0;
+      font-size: 1.6rem;
+
+      > * + * {
+        margin-left: 2.4rem;
+        padding-left: 2.4rem;
+        background: linear-gradient($color-secondary, $color-secondary) left / 1px 2rem no-repeat;
+      }
+    }
+
+    @include desktop {
+      flex-basis: 78rem;
+      font-size: clamp(1.6rem, 1.05vw, 2.2rem);
+    }
+  }
+
+  &__select {
+    display: grid;
+    align-items: center;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    svg {
+      justify-self: end;
+      width: 1.1em;
+      height: 1.1em;
+      pointer-events: none;
+    }
+
+    select {
+      min-width: 9.5em;
+      height: 4.4rem;
+      padding-right: 1.8em;
+      font: inherit;
+      color: inherit;
+      appearance: none;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      transition: color 0.2s;
+
+      &:hover {
+        color: $color-primary;
+      }
+
+      // 스타일이 하나뿐인 서체
+      &:disabled {
+        color: inherit;
+        opacity: 1;
+        cursor: default;
+
+        + svg {
+          visibility: hidden;
+        }
+      }
+    }
+
+    &:first-child select {
+      @include tablet {
+        min-width: 6em;
+      }
+    }
+
+    // 지원하는 브라우저에서는 펼친 목록도 사이트에 맞춘다
+    @supports (appearance: base-select) {
+      select,
+      ::picker(select) {
+        appearance: base-select;
+      }
+
+      select {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      select::picker-icon {
+        display: none;
+      }
+
+      ::picker(select) {
+        padding: 0.8rem;
+        background: $color-background;
+        border: 1px solid $color-secondary;
+        border-radius: 0;
+      }
+
+      option {
+        padding: 0.8rem 1.2rem;
+
+        &:hover,
+        &:focus-visible {
+          color: $color-white;
+          background: $color-primary;
+          outline: 0;
+        }
+
+        &::checkmark {
+          display: none;
+        }
+
+        &:checked:not(:hover, :focus-visible) {
+          color: $color-primary;
+        }
+      }
+    }
+  }
+
+  &__slider {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      height: 4.4rem;
+      appearance: none;
+      background: linear-gradient($color-secondary, $color-secondary) center / 100% 1px no-repeat;
+      cursor: pointer;
+    }
+
+    // 브라우저마다 이름이 달라 한 규칙으로 묶을 수 없다
+    ::-webkit-slider-thumb {
+      width: 1.6rem;
+      height: 1.6rem;
+      appearance: none;
+      background: $color-primary;
+      border: 0;
+      border-radius: 50%;
+    }
+
+    ::-moz-range-thumb {
+      width: 1.6rem;
+      height: 1.6rem;
+      background: $color-primary;
+      border: 0;
+      border-radius: 50%;
+    }
+  }
+
+  &__text {
+    --unit: 1.6vw;
+
+    display: grid;
+    padding-top: 4rem;
+    font-size: calc(var(--size) * var(--unit));
+    line-height: 1.2;
+
+    @include tablet {
+      --unit: 1.1vw;
+    }
+
+    @include desktop {
+      --unit: 1vw;
+
+      padding-top: clamp(4.8rem, 3.4vw, 8rem);
+    }
+  }
+
+  // 두 층의 줄바꿈이 같아야 하므로 글자에 관한 설정을 똑같이 준다
+  textarea,
+  &__mirror {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin: -0.3em -0.1em; // 획이 줄 밖으로 튀어나와도 잘리지 않게 둔 여백을 상쇄한다
+    padding: 0.3em 0.1em;
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  textarea {
+    overflow: hidden;
+    color: inherit;
+    caret-color: $color-primary;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    outline: 0; // 파란 커서가 초점을 나타낸다
+    resize: none;
+
+    &::placeholder {
+      color: inherit;
+      opacity: 0.2;
+    }
+
+    &:focus + .playground__mirror {
+      visibility: hidden;
+    }
+  }
+
+  &__mirror {
+    color: transparent;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  &__caret {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: max(2px, 0.02em);
+      height: 1.1em;
+      content: '';
+      background: $color-primary;
+      transform: translateY(-50%);
+      animation: playground-caret 1.1s step-end infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+}
+
+@keyframes playground-caret {
+  50% {
+    opacity: 0;
   }
 }
