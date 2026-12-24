@@ -1,9 +1,172 @@
 @use '../styles/variables' as *;
+@use '../styles/mixins' as *;
 
 .studio {
   min-height: 100svh;
 
   .inner {
+    display: flex;
+    flex-direction: column;
     border-top: 1px solid $color-secondary;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+    padding-block: 2rem;
+
+    @include desktop {
+      padding-block: 2.8rem;
+    }
+  }
+
+  // 글자 크기는 Hero의 소개 문구와 맞춘다
+  &__meta {
+    display: flex;
+    gap: 1.6rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+
+    sup {
+      font-size: 0.7em;
+      line-height: 0;
+      vertical-align: 0.35em;
+    }
+
+    @include tablet {
+      gap: 3.2rem;
+      font-size: 1.6rem;
+    }
+
+    @include desktop {
+      gap: 5rem;
+      font-size: clamp(1.8rem, 1.2vw, 2.4rem);
+    }
+  }
+
+  &__copy {
+    display: grid;
+    align-items: center;
+    min-height: 60svh;
+    padding-block: 4rem;
+    font-family: $font-copy;
+    font-size: min(10.5vw, 6rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    border-bottom: 1px solid $color-secondary;
+
+    @include tablet {
+      font-size: min(6.3vw, 13svh);
+    }
+  }
+
+  // 모바일은 그래픽 → 소개 → 링크 순으로 쌓고, 태블릿부터 한 줄에 놓는다
+  &__info {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    gap: 2.4rem;
+    padding-block: 3.2rem;
+
+    @include tablet {
+      grid-template-columns: 20% 1fr;
+      align-items: center;
+      column-gap: 3.2rem;
+    }
+
+    @include desktop {
+      column-gap: 6vw;
+    }
+  }
+
+  &__glyph {
+    width: 18rem;
+    fill: $color-primary; // 앵커와 핸들 끝점
+
+    path {
+      fill: none;
+      stroke: $color-secondary;
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke; // 크기가 바뀌어도 선 굵기를 유지한다
+
+      @include desktop {
+        stroke-width: 1.5px;
+      }
+    }
+
+    .guide {
+      stroke-width: 1px;
+      opacity: 0.25;
+    }
+
+    .selected {
+      stroke: $color-primary;
+    }
+
+    @include tablet {
+      width: 100%;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2.4rem;
+
+    // 링크를 소개 문구의 마지막 줄에 맞춘다
+    @include tablet {
+      flex-direction: row;
+      align-items: last baseline;
+      justify-content: space-between;
+      gap: 3.2rem;
+    }
+  }
+
+  &__about {
+    max-width: 21em;
+    font-family: $font-copy;
+    font-size: 1.8rem;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+
+    @include desktop {
+      font-size: clamp(2rem, 1.8vw, 3.6rem);
+    }
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding-block: 1rem;
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: color 0.2s;
+
+    @include desktop {
+      font-size: clamp(1.8rem, 1.5vw, 3rem);
+    }
+
+    svg {
+      width: 1.1em;
+      height: 1.1em;
+      transition: transform 0.2s;
+    }
+
+    &:hover,
+    &:active {
+      color: $color-primary;
+    }
+
+    &:hover svg {
+      transform: translateY(0.2rem);
+    }
   }
 }

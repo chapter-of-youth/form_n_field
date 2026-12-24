@@ -107,9 +107,34 @@
     }
   }
 
-  // 글자 앞에 떠 있는 유리 &와, 글자 뒤 바닥에 맺히는 그림자는 같은 기준 틀을 쓴다
-  &__glass,
+  // 빛이 유리를 통과하는 경로를 계산해 구운 부드러운 그림자 이미지
   &__shadow {
+    --shadow-opacity: 0.7; // 그림자 농도
+
+    position: absolute;
+    top: 53.7%;
+    left: 49.4%;
+    z-index: -1;
+    height: 154.2%;
+    aspect-ratio: 1.167;
+    transform: translate(-47.8%, -50%);
+    pointer-events: none;
+
+    // Studio 구분선(글자 영역 끝 80% + 아래 여백 2.4rem)에 닿기 전에 서서히 사라지게 한다
+    @include tablet {
+      mask-image: linear-gradient(#000 62%, transparent calc(80% + 2.4rem));
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: var(--shadow-opacity);
+    }
+  }
+
+  // 글자 앞에 떠 있는 유리 &
+  &__glass {
     position: absolute;
     top: 46%;
     left: 49.4%;
@@ -117,25 +142,7 @@
     aspect-ratio: 1.16;
     transform: translate(-50%, -50%);
     pointer-events: none;
-  }
 
-  // 빛이 유리를 통과하는 경로를 계산해 구운 부드러운 그림자 이미지
-  &__shadow {
-    --shadow-opacity: 0.7; // 그림자 농도
-
-    z-index: -1;
-
-    img {
-      position: absolute;
-      top: -10.9%;
-      left: -15.1%;
-      width: 136.1%;
-      height: 135.3%;
-      opacity: var(--shadow-opacity);
-    }
-  }
-
-  &__glass {
     img {
       display: block;
       width: 100%;

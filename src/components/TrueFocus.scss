@@ -1,0 +1,84 @@
+@use '../styles/variables' as *;
+
+// 크기는 모두 em이라 부모에서 font-size만 바꾸면 모서리와 블러도 함께 맞춰진다
+.true-focus {
+  position: relative;
+  line-height: 1.25;
+
+  &__line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.42em; // 모서리가 옆 구절에 닿지 않는 간격
+  }
+
+  &__phrase {
+    white-space: nowrap;
+    cursor: default;
+    filter: blur(0.045em);
+    opacity: 0.75;
+    transition:
+      filter 0.4s,
+      opacity 0.4s;
+
+    &.is-active {
+      filter: blur(0);
+      opacity: 1;
+    }
+  }
+
+  // 위치와 크기는 TrueFocus.jsx에서 넣는다
+  &__frame {
+    position: absolute;
+    pointer-events: none;
+    transition: 0.4s ease;
+    transition-property: left, top, width, height;
+
+    span {
+      --offset-x: -0.17em;
+      --offset-y: -0.02em;
+
+      position: absolute;
+      width: 0.32em;
+      height: 0.32em;
+      border: 0 solid $color-primary;
+    }
+
+    .top-left {
+      top: var(--offset-y);
+      left: var(--offset-x);
+      border-width: 0.055em 0 0 0.055em;
+    }
+
+    .top-right {
+      top: var(--offset-y);
+      right: var(--offset-x);
+      border-width: 0.055em 0.055em 0 0;
+    }
+
+    .bottom-left {
+      bottom: var(--offset-y);
+      left: var(--offset-x);
+      border-width: 0 0 0.055em 0.055em;
+    }
+
+    .bottom-right {
+      right: var(--offset-x);
+      bottom: var(--offset-y);
+      border-width: 0 0.055em 0.055em 0;
+    }
+  }
+
+  // 모션 감소 설정: 모든 글자를 선명하게 두고 모서리만 바로 옮긴다
+  @media (prefers-reduced-motion: reduce) {
+    &__phrase {
+      filter: none;
+      opacity: 1;
+      transition: none;
+    }
+
+    &__frame {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,69 @@
+import { useEffect, useRef, useState } from 'react'
+import { createGlass } from './drawGlass'
+
+// 같은 이미지를 count번 놓고 그 위에 요철 유리를 덮는다. 위치와 크기, 회전은 Typefaces.scss에서 정한다
+function GlassObjects({ src, count }) {
+  const rootRef = useRef(null)
+  const canvasRef = useRef(null)
+  const [isGlass, setIsGlass] = useState(false)
+
+  useEffect(() => {
+    const root = rootRef.current
+    const canvas = canvasRef.current
+    const images = [...root.querySelectorAll('img')]
+    let glass = null
+    let isDisposed = false
+
+    // CSS로 배치한 이미지의 자리를 읽어 같은 위치에 그린다
+    const draw = () => {
+      const objects = images.map((image) => [
+        image.offsetLeft + image.offsetWidth / 2,
+        image.offsetTop + image.offsetHeight / 2,
+        image.offsetWidth,
+        ((parseFloat(getComputedStyle(image).rotate) || 0) * Math.PI) / 180,
+      ])
+      glass.draw(root.clientWidth, root.clientHeight, objects)
+    }
+    const observer = new ResizeObserver(draw)
+
+    // 그래픽 컨텍스트가 끊기면 CSS 블러 이미지로 돌아간다
+    const fallback = () => {
+      observer.disconnect()
+      setIsGlass(false)
+    }
+    canvas.addEventListener('webglcontextlost', fallback)
+
+    images[0]
+      .decode()
+      .then(() => {
+        if (isDisposed) return
+        glass = createGlass(canvas, images[0])
+        if (!glass) return
+        observer.observe(root)
+        setIsGlass(true)
+      })
+      .catch(() => {})
+
+    return () => {
+      isDisposed = true
+      observer.disconnect()
+      canvas.removeEventListener('webglcontextlost', fallback)
+      glass?.dispose()
+    }
+  }, [src])
+
+  return (
+    <div
+      ref={rootRef}
+      className={`typefaces__objects${isGlass ? ' is-glass' : ''}`}
+      aria-hidden="true"
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <img key={index} src={src} alt="" draggable="false" />
+      ))}
+      <canvas ref={canvasRef} />
+    </div>
+  )
+}
+
+export default GlassObjects
