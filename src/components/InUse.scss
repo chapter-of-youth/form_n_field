@@ -2,6 +2,8 @@
 @use '../styles/mixins' as *;
 
 .in-use {
+  overflow: clip; // 가장자리까지 따라온 목업이 가로 스크롤을 만들지 않게 한다
+
   .inner {
     padding-bottom: 4.8rem;
     border-top: 1px solid $color-secondary;
@@ -19,15 +21,13 @@
     }
   }
 
-  &__all {
+  &__all,
+  &__link {
     display: inline-flex;
     align-items: center;
     gap: 0.3em;
     margin-block: -1rem;
     padding-block: 1rem;
-    font-size: 1.5rem;
-    font-weight: 500;
-    line-height: 1.3;
     transition: color 0.2s;
 
     svg {
@@ -44,6 +44,12 @@
     &:hover svg {
       transform: translate(0.2rem, -0.2rem);
     }
+  }
+
+  &__all {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.3;
 
     @include tablet {
       font-size: 1.6rem;
@@ -54,12 +60,13 @@
     }
   }
 
-  // 박스와 서체명이 움직이는 무대. 안의 크기는 모두 무대 기준(cqw, cqh)이고,
+  // 박스와 서체명, 목업이 움직이는 무대. 안의 크기는 모두 무대 기준(cqw, cqh)이고,
   // 무대 높이가 고정이라 박스가 커져도 아래 내용이 밀리지 않는다
   &__stage {
     --motion: 0.9s cubic-bezier(0.65, 0, 0.2, 1);
+    --snap: 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); // 살짝 지나쳤다가 제자리에 붙는다
 
-    // 처음 배치. x, y는 박스의 왼쪽 위 모서리와 서체명의 위치다
+    // 처음 배치. x, y는 왼쪽 위 모서리의 위치다
     --frame-x: 13cqw;
     --frame-y: 26cqw;
     --frame-width: 74cqw;
@@ -68,6 +75,10 @@
     --name-y: 98cqw;
     --name-size: 36cqw;
     --name-scale: 1;
+    --rest-x: 28cqw; // 목업이 처음 떠 있는 자리
+    --rest-y: 128cqw;
+    --rest-width: 44cqw;
+    --info-y: 97cqw;
 
     position: relative;
     height: 150vw;
@@ -81,6 +92,10 @@
       --name-x: calc(68.6cqw - 50%);
       --name-y: calc(50cqh - 50%);
       --name-size: 18cqw;
+      --rest-x: 1.7cqw;
+      --rest-y: 3cqh;
+      --rest-width: 19.8cqw;
+      --info-y: 7.6cqw;
 
       // 커진 목업과 정보가 한 화면에 들어오는 높이
       height: clamp(42rem, calc(100svh - 15.4rem), 56vw);
@@ -109,8 +124,13 @@
       }
     }
 
+    @include desktop {
+      --info-y: 6.2cqw;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       --motion: 0s;
+      --snap: 0s;
     }
   }
 
@@ -128,7 +148,16 @@
     transition:
       translate var(--motion),
       width var(--motion),
-      height var(--motion);
+      height var(--motion),
+      opacity 0.2s,
+      visibility 0.2s;
+
+    // 목업이 붙으면 점선과 안내 문구는 사라진다
+    .is-docked &,
+    .is-expanded & {
+      visibility: hidden;
+      opacity: 0;
+    }
 
     svg {
       position: absolute;
@@ -170,6 +199,90 @@
       font-variation-settings: 'opsz' 28; // Typefaces 슬라이드와 같은 가는 획의 굵기
       line-height: 0.725;
       letter-spacing: -0.02em;
+    }
+  }
+
+  // 커진 뒤 서체명 아래에 나타나는 정보
+  &__info {
+    position: absolute;
+    top: var(--info-y);
+    left: var(--name-x);
+    visibility: hidden;
+    font-size: clamp(1.6rem, 1.5cqw, 3rem);
+    line-height: 1.45;
+    opacity: 0;
+    translate: 0 1.2rem;
+
+    .is-expanded & {
+      visibility: visible;
+      opacity: 1;
+      translate: 0;
+      transition:
+        opacity 0.5s 0.75s,
+        translate 0.5s 0.75s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none !important;
+    }
+  }
+
+  // --x, --y: 처음 자리에서 움직인 거리. useMockup.js에서 넣는다
+  &__mockup {
+    position: absolute;
+    top: var(--rest-y);
+    left: var(--rest-x);
+    width: var(--rest-width);
+    height: calc(var(--rest-width) / 1.5);
+    cursor: grab;
+    opacity: 0.7;
+    translate: var(--x, 0) var(--y, 0);
+    touch-action: none;
+
+    // 마우스로는 끌지 않고 따라다니기만 하므로 아래의 박스와 링크를 가리지 않게 하고,
+    // 마우스가 섹션 밖에 있으면 숨긴다
+    @media (hover: hover) and (pointer: fine) {
+      pointer-events: none;
+      transition:
+        opacity 0.2s,
+        scale 0.2s;
+
+      &:not(.is-hovered) {
+        opacity: 0;
+        scale: 0.9;
+      }
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .is-docked &,
+    .is-expanded & {
+      width: var(--frame-width);
+      height: var(--frame-height);
+      cursor: auto;
+      opacity: 1;
+      scale: 1;
+      translate: calc(var(--frame-x) - var(--rest-x)) calc(var(--frame-y) - var(--rest-y));
+      touch-action: auto;
+      transition:
+        translate var(--ease),
+        width var(--ease),
+        height var(--ease),
+        opacity 0.2s,
+        scale 0.2s;
+    }
+
+    .is-docked & {
+      --ease: var(--snap);
+    }
+
+    .is-expanded & {
+      --ease: var(--motion);
     }
   }
 }
