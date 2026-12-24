@@ -111,6 +111,7 @@ function readDots(circles, canvas, dots) {
 function Ampersand({ animated }) {
   const group = useRef(null)
   const glass = useRef(null)
+  const tunedGlass = useRef(null)
   const shadow = useRef(null)
   const circles = useRef([])
   const dots = useRef({
@@ -157,8 +158,11 @@ function Ampersand({ animated }) {
     }
   }, [canvas])
 
+  // 창 크기가 바뀌면 배경도 바뀌지만, 셰이더를 두 번 고치면 오류가 나므로 재질마다 한 번만 고친다
   useLayoutEffect(() => {
-    if (backdrop && glass.current) tuneGlass(glass.current, dots.current)
+    if (!glass.current || glass.current === tunedGlass.current) return
+    tuneGlass(glass.current, dots.current)
+    tunedGlass.current = glass.current
   }, [backdrop])
 
   useFrame(({ clock }) => {
