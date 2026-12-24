@@ -50,7 +50,9 @@ $slide-colors: (
 
   @each $name, $color in $slide-colors {
     .is-#{$name} {
-      background: $color;
+      --slide-color: #{$color};
+
+      background: var(--slide-color);
     }
   }
 
@@ -105,14 +107,64 @@ $slide-colors: (
   }
 
   // 글자가 공통 좌우 기준선 사이를 꽉 채우는 크기 (cqw는 .inner 너비 기준)
-  &__name {
+  &__name,
+  &__outline {
     margin: 2.4rem 0 0 -0.0625em; // 왼쪽은 F에 포함된 폰트 자체 여백을 상쇄한다
-    font-family: $font-copy;
     font-size: 32.5cqw;
+  }
+
+  &__name {
+    font-family: $font-copy;
     font-weight: 700;
     line-height: 0.7; // 대문자 높이만큼만 자리를 차지하게 한다
     letter-spacing: -0.04em;
     white-space: nowrap;
+  }
+
+  // 포커싱 박스 안에서 서체명과 같은 자리에 겹치는 윤곽선
+  .focus-boxes__scene {
+    // 상단 정보의 높이(모바일은 두 줄)만큼 내린다
+    padding: calc(var(--edge) + 2lh) var(--gutter) 0;
+
+    @include tablet {
+      padding-top: calc(var(--edge) + 1lh);
+    }
+  }
+
+  &__outline {
+    display: block;
+    height: 0.7em;
+    overflow: visible;
+    fill: none;
+    stroke: $color-white;
+
+    path {
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+
+      @include desktop {
+        stroke-width: 2px;
+      }
+    }
+
+    // 점의 크기는 선 굵기로 정한다
+    .ends {
+      stroke-width: 4px;
+      stroke-linecap: round;
+
+      @include desktop {
+        stroke-width: 8px;
+      }
+    }
+
+    .anchors {
+      stroke-width: 5px;
+      stroke-linecap: square;
+
+      @include desktop {
+        stroke-width: 11px;
+      }
+    }
   }
 
   // 서체명 위에 겹치는 오브젝트. 공통 여백을 넘어 슬라이드 전체를 채운다
@@ -189,6 +241,11 @@ $slide-colors: (
   &__link {
     position: relative;
     z-index: 1;
+  }
+
+  // 상단 정보와 겹친 포커싱 박스도 잡을 수 있게 한다
+  &__head {
+    pointer-events: none;
   }
 
   &__link {

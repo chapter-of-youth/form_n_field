@@ -3,8 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import 'swiper/css'
 import useMediaQuery from '../hooks/useMediaQuery'
-import GlassObjects from './typefaces/GlassObjects'
-import appleImage from '../assets/typefaces/typeface-forma-apple.webp'
+import FormaVisual from './typefaces/FormaVisual'
 import './Typefaces.scss'
 
 // id는 Typefaces.scss의 슬라이드 배경색 이름과 같다
@@ -42,13 +41,8 @@ function Typefaces() {
                   </p>
                 </div>
 
-                {/* TODO: 나머지 서체명과 오브젝트, 포커싱 박스 */}
-                {id === 'forma' && (
-                  <>
-                    <h2 className="typefaces__name">{name}</h2>
-                    <GlassObjects src={appleImage} count={3} />
-                  </>
-                )}
+                {/* TODO: 나머지 서체의 비주얼 */}
+                {id === 'forma' && <FormaVisual name={name} />}
 
                 {/* TODO: 상세 페이지 주소가 정해지면 교체 */}
                 <a className="typefaces__link" href={`#${id}`}>
