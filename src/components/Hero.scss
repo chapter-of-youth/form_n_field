@@ -2,6 +2,8 @@
 @use '../styles/mixins' as *;
 
 .hero {
+  overflow-x: clip; // 그림자가 좁은 화면 밖으로 나가 가로 스크롤을 만들지 않게 한다
+
   // 모바일은 소개 문구 → 글자 → 스크롤 링크 순으로 쌓고, 태블릿부터 글자 옆 빈자리에 얹는다
   .inner {
     display: flex;

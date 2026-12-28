@@ -108,7 +108,8 @@ function readDots(circles, canvas, dots) {
   dots.dotAspect.value = frame.width / frame.height
 }
 
-function Ampersand({ animated }) {
+function Ampersand({ animated, onReady }) {
+  const isDrawn = useRef(false)
   const group = useRef(null)
   const glass = useRef(null)
   const tunedGlass = useRef(null)
@@ -185,13 +186,20 @@ function Ampersand({ animated }) {
     }
   })
 
+  // 처음 그려진 &가 화면에 나온 다음 프레임에 알린다
+  const handleDrawn = () => {
+    if (isDrawn.current) return
+    isDrawn.current = true
+    requestAnimationFrame(() => requestAnimationFrame(onReady))
+  }
+
   if (!backdrop) return null
 
   return (
     <group ref={group}>
       {/* 옆면의 두께가 보이도록 살짝 비스듬히 세운다 */}
       <group rotation={TILT} position={[0, -0.2, 0]}>
-        <mesh geometry={geometry}>
+        <mesh geometry={geometry} onAfterRender={handleDrawn}>
           {/* buffer를 직접 넘기면 매 프레임 배경을 다시 그리는 과정이 생략된다 */}
           <MeshTransmissionMaterial
             ref={glass}
@@ -227,7 +235,7 @@ function Ampersand({ animated }) {
   )
 }
 
-function GlassAmpersand({ animated }) {
+function GlassAmpersand({ animated, onReady }) {
   return (
     <Canvas
       className="hero__glass-canvas"
@@ -238,7 +246,7 @@ function GlassAmpersand({ animated }) {
       resize={{ scroll: false }}
     >
       {animated && <FrameTicker />}
-      <Ampersand animated={animated} />
+      <Ampersand animated={animated} onReady={onReady} />
 
       {/* 반사용 조명. 처음 한 번만 그린다 */}
       <Environment resolution={256} frames={1}>

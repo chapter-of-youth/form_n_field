@@ -11,9 +11,141 @@
       href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Playfair:opsz,wdth,wght@5..1200,87.5..112.5,300..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,400;1,500;1,600;1,700;1,900&family=Raleway:wght@800&family=Russo+One&display=swap"
     />
     <title>Form &amp; Field®</title>
+    <style>
+      /* JS와 CSS 파일보다 먼저 보여야 해서 여기에 직접 넣는다. 걷는 시점은 src/splash.js */
+      /* 스크롤바가 나중에 생기면 화면 폭이 줄어 &가 옆으로 밀리므로 처음부터 자리를 잡아 둔다 */
+      html {
+        overflow-y: scroll;
+      }
+      .splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        color: #fff;
+        background: #0000dc; /* $color-primary */
+        touch-action: none;
+        transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+      }
+      .splash.is-done {
+        transform: translateY(-100%);
+      }
+      .splash__visual {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: min(64vw, 400px);
+      }
+      .splash__glyph {
+        width: 46%;
+        overflow: visible;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5px;
+        stroke-linecap: round;
+      }
+      .splash__glyph path {
+        vector-effect: non-scaling-stroke;
+        stroke-dasharray: 1;
+        animation: splash-draw 1s cubic-bezier(0.65, 0, 0.35, 1) both;
+      }
+      .splash__orbit {
+        position: absolute;
+        width: 100%;
+        aspect-ratio: 365 / 82;
+        border: 1px solid rgb(255 255 255 / 0.5);
+        border-radius: 50%;
+        transform: rotate(-15.9deg);
+      }
+      /* 가로와 세로 왕복을 반의반 바퀴 어긋나게 겹쳐 타원을 돈다.
+         transform만 쓰므로 &를 준비하느라 화면이 바쁠 때도 멈추지 않는다 */
+      .splash__dot,
+      .splash__dot i {
+        position: absolute;
+        inset: 0;
+        animation: splash-x 1.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+      }
+      .splash__dot i {
+        animation-name: splash-y;
+        animation-delay: -0.6s;
+      }
+      .splash__dot + .splash__dot {
+        animation-delay: -1.2s;
+      }
+      .splash__dot + .splash__dot i {
+        animation-delay: -1.8s;
+      }
+      .splash__dot i::after {
+        position: absolute;
+        top: calc(50% - 5px);
+        left: calc(50% - 5px);
+        width: 10px;
+        height: 10px;
+        content: '';
+        background: currentColor;
+        border-radius: 50%;
+      }
+      @keyframes splash-draw {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes splash-x {
+        from {
+          transform: translateX(-50%);
+        }
+        to {
+          transform: translateX(50%);
+        }
+      }
+      @keyframes splash-y {
+        from {
+          transform: translateY(-50%);
+        }
+        to {
+          transform: translateY(50%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash {
+          transition: opacity 0.3s;
+        }
+        .splash.is-done {
+          opacity: 0;
+          transform: none;
+        }
+        .splash__glyph path {
+          animation: none;
+        }
+        .splash__dot {
+          display: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="splash" class="splash" role="status" aria-label="Loading">
+      <div class="splash__visual" aria-hidden="true">
+        <!-- Hero의 &와 같은 획의 중심선 -->
+        <svg class="splash__glyph" viewBox="370 72 824 666">
+          <path
+            pathLength="1"
+            d="M1194 693C1187 697 1169 710 1150 716C1131 722 1108 733 1080 728C1052 723 1018 713 985 688C952 663 914 620 882 580C850 540 819 489 790 445C761 401 729 355 706 318C683 281 657 252 650 222C643 192 650 159 664 136C678 113 708 95 734 84C760 73 793 69 822 72C851 75 889 87 908 104C927 121 940 150 938 176C936 202 918 239 894 262C870 285 832 302 792 316C752 330 696 330 652 344C608 358 564 376 530 402C496 428 463 465 448 500C433 535 430 577 438 610C446 643 469 675 494 696C519 717 554 736 590 738C626 740 671 727 712 706C753 685 799 644 836 612C873 580 911 539 934 512C957 485 965 471 976 452C987 433 995 416 1002 396C1009 376 1015 344 1018 333"
+          />
+        </svg>
+        <div class="splash__orbit">
+          <div class="splash__dot"><i></i></div>
+          <div class="splash__dot"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <!-- 스플래시에 가려진 동안에는 초점이 들어가지 않게 한다 -->
+    <div id="root" inert></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

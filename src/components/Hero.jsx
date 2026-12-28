@@ -1,6 +1,7 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
 import useMediaQuery from '../hooks/useMediaQuery'
+import { finishSplash } from '../splash'
 import ampersandImage from '../assets/ampersand.webp'
 import shadowImage from '../assets/ampersand-shadow.webp'
 import './Hero.scss'
@@ -34,9 +35,19 @@ function Hero() {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [hasWebGL] = useState(supportsWebGL)
   const isLive = isWide && hasWebGL
+  const heroRef = useRef(null)
+
+  // 새로고침으로 아래쪽에서 시작하면 &가 그려지지 않으므로 기다리지 않는다
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) finishSplash()
+    })
+    observer.observe(heroRef.current)
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <section id="hero" className="hero">
+    <section ref={heroRef} id="hero" className="hero">
       <div className="inner">
         <div className={`hero__visual${isLive ? '' : ' is-static'}`}>
           <div className="hero__shadow" aria-hidden="true">
@@ -61,10 +72,14 @@ function Hero() {
             {/* 모바일과 WebGL 미지원 환경은 미리 캡처한 이미지로 대신한다 */}
             {isLive ? (
               <Suspense fallback={null}>
-                <GlassAmpersand animated={!reducedMotion} />
+                <GlassAmpersand animated={!reducedMotion} onReady={finishSplash} />
               </Suspense>
             ) : (
-              <img src={ampersandImage} alt="" />
+              <img
+                src={ampersandImage}
+                alt=""
+                onLoad={() => document.fonts.ready.then(finishSplash)}
+              />
             )}
           </div>
         </div>
