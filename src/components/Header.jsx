@@ -1,13 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { MENU } from './menu'
 import './Header.scss'
-
-const MENU = [
-  { label: 'Typefaces', href: '#typefaces' },
-  { label: 'Studio', href: '#studio' },
-  { label: 'Playground', href: '#playground' },
-  { label: 'In Use', href: '#in-use' },
-]
 
 function Header() {
   const [isOpen, setIsOpen] = useState(false)

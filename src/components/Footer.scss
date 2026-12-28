@@ -1,6 +1,126 @@
 @use '../styles/variables' as *;
+@use '../styles/mixins' as *;
 
-.footer .inner {
-  height: 8rem;
-  border-top: 1px solid $color-secondary;
+.footer {
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: $color-white;
+  background: $color-secondary;
+
+  .inner {
+    padding-block: 4.8rem 2.4rem;
+
+    @include desktop {
+      padding-block: 6.4rem 3.2rem;
+    }
+  }
+
+  // 파란색은 검은 배경에 묻히므로 hover는 밑줄, 초점은 흰 테두리로 표시한다
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding-block: 1rem;
+    text-underline-offset: 0.3em;
+
+    &:hover,
+    &:active {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline-color: $color-white;
+    }
+  }
+
+  // 모바일은 로고와 맨 위로 링크를 한 줄에 두고 메뉴를 아래에 쌓는다
+  &__main {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    row-gap: 3.2rem;
+
+    @include tablet {
+      grid-template-columns: 1fr auto 1fr;
+    }
+  }
+
+  &__logo {
+    font-family: $font-logo;
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+
+    sup {
+      margin-left: 0.05em;
+      font-size: 0.55em;
+      line-height: 0;
+      vertical-align: 0.6em;
+    }
+
+    @include desktop {
+      font-size: 5.6rem;
+    }
+  }
+
+  &__nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 2rem;
+    }
+
+    @include tablet {
+      grid-row: auto;
+      grid-column: auto;
+    }
+
+    @include desktop {
+      ul {
+        column-gap: 4rem;
+      }
+    }
+  }
+
+  &__top {
+    justify-self: end;
+
+    svg {
+      width: 1.1em;
+      height: 1.1em;
+      transition: transform 0.2s;
+    }
+
+    &:hover svg {
+      transform: translateY(-0.2rem);
+    }
+  }
+
+  &__sub {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 4rem;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: $color-gray;
+
+    @include tablet {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 2.4rem;
+    }
+
+    @include desktop {
+      margin-top: 8rem;
+    }
+  }
+
+  @include desktop {
+    font-size: 1.8rem;
+  }
 }
