@@ -111,13 +111,13 @@
 
   // 빛이 유리를 통과하는 경로를 계산해 구운 부드러운 그림자 이미지
   &__shadow {
-    --shadow-opacity: 0.7; // 그림자 농도
+    --shadow-opacity: 0.5; // 그림자 농도
 
     position: absolute;
     top: 53.7%;
     left: 49.4%;
     z-index: -1;
-    height: 154.2%;
+    height: 142.1%;
     aspect-ratio: 1.167;
     transform: translate(-47.8%, -50%);
     pointer-events: none;
@@ -140,7 +140,7 @@
     position: absolute;
     top: 46%;
     left: 49.4%;
-    height: 114%;
+    height: 105%;
     min-width: 0; // 창을 줄일 때 캔버스의 이전 너비에 걸려 줄어들지 않는 것을 막는다
     aspect-ratio: 1.16;
     transform: translate(-50%, -50%);
