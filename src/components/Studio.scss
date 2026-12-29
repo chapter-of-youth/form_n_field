@@ -7,7 +7,16 @@
   .inner {
     display: flex;
     flex-direction: column;
+    padding-block: 5.6rem;
     border-top: 1px solid $color-secondary;
+
+    @include tablet {
+      padding-block: 7.2rem;
+    }
+
+    @include desktop {
+      padding-block: clamp(8rem, 5vw, 12rem);
+    }
   }
 
   &__head {
@@ -15,10 +24,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 1.6rem;
-    padding-block: 2rem;
+    padding-bottom: 2rem;
 
     @include desktop {
-      padding-block: 2.8rem;
+      padding-bottom: 2.8rem;
     }
   }
 

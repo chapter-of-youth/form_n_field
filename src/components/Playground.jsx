@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SectionTitle from './SectionTitle'
 import { Select, Slider } from './playground/Controls'
+import Specimen from './playground/Specimen'
 import { TYPEFACES } from './playground/typefaces'
 import './Playground.scss'
 
@@ -78,6 +79,8 @@ function Playground() {
             <Slider label="Size" value={size} range={SIZE} onChange={setSize} />
             <Slider label="Tracking" value={tracking} range={TRACKING} onChange={setTracking} />
           </div>
+
+          <Specimen name={typeface.name} {...typeface.specimen} style={fontStyle(typeface, style)} />
         </div>
       </div>
     </section>

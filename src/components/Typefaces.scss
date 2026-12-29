@@ -10,7 +10,7 @@ $slide-colors: (
 );
 
 .typefaces {
-  --edge: 2rem; // 위아래 여백
+  --edge: 3.2rem; // 위아래 여백
 
   font-size: 1.5rem;
   font-weight: 500;
@@ -23,7 +23,7 @@ $slide-colors: (
   }
 
   @include desktop {
-    --edge: 2.8rem;
+    --edge: clamp(4rem, 3.4vw, 6.4rem);
 
     font-size: clamp(1.8rem, 1.2vw, 2.4rem);
   }
@@ -37,15 +37,16 @@ $slide-colors: (
     width: 100%;
   }
 
-  // 슬라이드 하나가 섹션 전체를 채운다
+  // 슬라이드 하나가 섹션 전체를 채운다. 오브젝트와 박스는 높이에 대한 비율로 놓이므로,
+  // 여백을 넓힌 만큼 높이도 늘려야 서체명과의 위치 관계가 유지된다
   .swiper-slide {
     display: flex;
     height: auto;
-    min-height: 80svh;
+    min-height: calc(80svh + (var(--edge) - 2rem) * 2);
 
     // 시안 비율 2:1
     @include desktop {
-      min-height: 50vw;
+      min-height: calc(50vw + (var(--edge) - 2.8rem) * 2);
     }
   }
 
@@ -305,16 +306,16 @@ $slide-colors: (
     @include desktop {
       position: absolute;
       inset: auto 0 0;
-      height: 18rem;
+      height: 22rem;
       content: '';
       background:
         radial-gradient(
-          20rem 12rem at 13rem calc(100% - 5rem),
+          20rem 12rem at 13rem calc(100% - var(--edge) - 2.2rem),
           var(--slide-color) 20%,
           transparent
         ),
         radial-gradient(
-          18rem 12rem at calc(100% - 11rem) calc(100% - 5rem),
+          18rem 12rem at calc(100% - 11rem) calc(100% - var(--edge) - 2.2rem),
           var(--slide-color) 20%,
           transparent
         );

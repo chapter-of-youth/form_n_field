@@ -11,7 +11,7 @@ import './Typefaces.scss'
 const TYPEFACES = [
   { id: 'forma', name: 'Forma', category: 'Grotesk', styles: 12 },
   { id: 'elise', name: 'Élise', category: 'Serif', styles: 8 },
-  { id: 'mono', name: 'Mono', category: 'Monospaced', styles: 6 },
+  { id: 'mono', name: 'Mono', category: 'Display', styles: 6 },
   { id: 'mellow', name: 'Mellow', category: 'Rounded', styles: 10 },
 ]
 

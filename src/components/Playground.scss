@@ -2,14 +2,14 @@
 @use '../styles/mixins' as *;
 
 .playground {
-  padding-block: 7.2rem;
+  padding-block: 5.6rem;
 
   @include tablet {
-    padding-block: 9.6rem;
+    padding-block: 7.2rem;
   }
 
   @include desktop {
-    padding-block: clamp(10.4rem, 7vw, 18rem);
+    padding-block: clamp(8rem, 5vw, 12rem);
   }
 
   &__content {
@@ -168,6 +168,113 @@
       background: $color-primary;
       border: 0;
       border-radius: 50%;
+    }
+  }
+
+  // 고른 서체의 대표 글자와 설명, 추천 사용처. Studio의 아래쪽 소개 영역과 같은 배치다
+  &__specimen {
+    display: grid;
+    gap: 2.4rem;
+    margin-top: 2rem;
+    padding-top: 3.2rem;
+    border-top: 1px solid $color-secondary;
+
+    @include tablet {
+      grid-template-columns: 20% 1fr;
+      align-items: start;
+      column-gap: 3.2rem;
+    }
+
+    @include desktop {
+      column-gap: 5vw;
+      margin-top: 2.8rem;
+    }
+  }
+
+  &__glyph {
+    width: 18rem;
+    overflow: visible;
+
+    text {
+      font-size: 1000px; // viewBox 기준. 화면에서는 그래픽 크기에 맞춰 줄어든다
+      text-anchor: middle;
+    }
+
+    path {
+      stroke: $color-secondary;
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+      opacity: 0.25;
+    }
+
+    @include tablet {
+      width: 100%;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
+
+    @include tablet {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 3.2rem;
+    }
+  }
+
+  &__label {
+    margin-bottom: 0.4em;
+    font-family: $font-base;
+    font-size: 2rem; // 설명보다 살짝 크게
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    @include desktop {
+      font-size: clamp(2rem, 1.75vw, 3.6rem);
+    }
+  }
+
+  &__about {
+    max-width: 21em;
+    font-family: $font-copy;
+    font-size: 1.8rem;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+
+    @include desktop {
+      font-size: clamp(1.8rem, 1.55vw, 3.2rem);
+    }
+
+    // 소제목 글자의 윗선을 글리프의 맨 위 가이드 라인에 맞춘다
+    .playground__label {
+      @include tablet {
+        margin-top: -0.34em;
+      }
+    }
+  }
+
+  &__uses {
+    flex-shrink: 0;
+    font-size: 1.6rem;
+    line-height: 1.5;
+
+    // 서체를 바꿔도 줄의 시작 위치가 움직이지 않게 너비를 고정한다
+    @include tablet {
+      width: 10em;
+    }
+
+    @include desktop {
+      font-size: clamp(1.6rem, 1.2vw, 2.4rem);
+    }
+
+    .playground__label {
+      font-size: inherit; // 아래 목록과 같은 크기
+      line-height: inherit;
+      color: $color-primary;
     }
   }
 

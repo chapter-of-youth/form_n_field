@@ -22,8 +22,12 @@
   overflow: clip; // 가장자리까지 따라온 목업이 가로 스크롤을 만들지 않게 한다
 
   .inner {
-    padding-bottom: 4.8rem;
+    padding-block: 3.2rem 6.4rem;
     border-top: 1px solid $color-secondary;
+
+    @include desktop {
+      padding-block: clamp(4rem, 3.4vw, 6.4rem) clamp(6.4rem, 5vw, 9.6rem);
+    }
   }
 
   &__head {
@@ -31,10 +35,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 1.6rem;
-    padding-block: 2rem;
+    padding-bottom: 2rem;
 
     @include desktop {
-      padding-block: 2.8rem;
+      padding-bottom: 2.8rem;
     }
   }
 
