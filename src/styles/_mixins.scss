@@ -12,6 +12,14 @@
   }
 }
 
+// 내용을 공통 기준선보다 안쪽으로 모을 때 쓴다. Studio와 Playground의 본문, Footer의 너비를 맞춘다
+@mixin content-width {
+  @include desktop {
+    width: min(100%, max(75vw, 84rem));
+    margin-inline: auto;
+  }
+}
+
 @mixin wide {
   @media (min-width: $bp-wide) {
     @content;
