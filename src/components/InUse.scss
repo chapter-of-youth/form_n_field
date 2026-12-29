@@ -19,7 +19,7 @@
 }
 
 .in-use {
-  overflow: clip; // 가장자리까지 따라온 목업이 가로 스크롤을 만들지 않게 한다
+  overflow: clip; // 옆에서 넘어오는 슬라이드가 가로 스크롤을 만들지 않게 한다
 
   .inner {
     padding-block: 3.2rem 6.4rem;
@@ -102,7 +102,6 @@
     --motion: 0.9s cubic-bezier(0.65, 0, 0.2, 1);
     --reveal: 0.9s; // 목업이 바뀔 때 넓어지는 시간
     --reveal-ease: cubic-bezier(0.65, 0, 0.2, 1);
-    --snap: 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); // 살짝 지나쳤다가 제자리에 붙는다
 
     // 처음 배치. x, y는 왼쪽 위 모서리의 위치다
     --frame-x: 18.5cqw;
@@ -111,12 +110,9 @@
     --frame-height: 42cqw;
     --name-x: calc(50cqw - 50%);
     --name-y: 98cqw;
-    --name-size: 36cqw;
+    --name-size: 29cqw; // 첫 서체(Forma)가 무대 안에 들어오는 크기
     --name-scale: 1;
     --name-align: 0;
-    --rest-x: 28cqw; // 목업이 처음 떠 있는 자리
-    --rest-y: 128cqw;
-    --rest-width: 44cqw;
     --info-y: 97cqw;
     --info-size: clamp(1.6rem, 1.5cqw, 3rem);
 
@@ -146,17 +142,14 @@
       --frame-height: 15cqw;
       --name-x: calc(68.6cqw - 50%);
       --name-y: calc(50cqh - 50%);
-      --name-size: 18cqw;
-      --rest-x: 1.7cqw;
-      --rest-y: 3cqh;
-      --rest-width: 19.8cqw;
+      --name-size: 16cqw;
       --info-y: 6.3cqw;
 
       // 커진 목업과 정보가 한 화면에 들어오는 높이
       height: clamp(42rem, calc(100svh - 15.4rem), 56vw);
     }
 
-    // 목업이 안착한 뒤의 배치
+    // 목업이 커진 뒤의 배치
     &.is-expanded {
       --frame-x: 0cqw;
       --frame-y: 0cqw;
@@ -164,7 +157,7 @@
       --frame-height: 75cqw;
       --name-x: 0cqw;
       --name-y: 86cqw;
-      --name-scale: 0.24;
+      --name-scale: 0.298;
 
       @include tablet {
         --frame-width: 68.4cqw;
@@ -172,11 +165,11 @@
         --name-x: 72cqw;
         --name-y: 0cqw;
         --name-align: 1; // 글자의 맨 위를 목업의 윗선에 맞춘다
-        --name-scale: 0.22;
+        --name-scale: 0.2475;
       }
 
       @include desktop {
-        --name-scale: 0.16;
+        --name-scale: 0.18;
       }
     }
 
@@ -186,7 +179,6 @@
 
     @media (prefers-reduced-motion: reduce) {
       --motion: 0s;
-      --snap: 0s;
       --reveal: 0s;
     }
   }
@@ -196,6 +188,7 @@
     position: absolute;
     top: 0;
     left: 0;
+    z-index: 1;
     place-items: center;
     width: var(--frame-width);
     height: var(--frame-height);
@@ -209,27 +202,37 @@
       opacity 0.2s,
       visibility 0.2s;
 
-    // 목업이 붙으면 점선과 안내 문구는 사라진다
-    .is-docked &,
+    // 목업이 커지면 모서리와 안내 문구는 사라진다
     .is-expanded & {
       visibility: hidden;
       opacity: 0;
     }
 
-    svg {
-      position: absolute;
-      inset: 0.2rem; // 선 굵기의 절반만큼 들여 바깥쪽이 박스 크기와 맞는다
-      width: calc(100% - 0.4rem);
-      height: calc(100% - 0.4rem);
-      overflow: visible;
-    }
+    // Studio의 카피에 맞춘 초점 모서리와 같은 크기. 목업이 살짝 커져도 닿지 않게 바깥으로 띄운다
+    .focus-corners {
+      --corner-x: -0.2em;
+      --corner-y: -0.2em;
 
-    rect {
-      fill: none;
-      stroke: $color-primary;
-      stroke-width: clamp(3px, 0.26vw, 6px);
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1; // 네 모서리에 점선 조각이 걸리는 위치
+      font-size: min(10.5vw, 6rem);
+
+      @include tablet {
+        font-size: min(6.3vw, 13svh);
+      }
+
+      @include desktop {
+        font-size: min(5.4vw, 13svh);
+      }
+    }
+  }
+
+  &__hint {
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s;
+
+    .in-use__frame:hover &,
+    .in-use__frame:focus-visible & {
+      opacity: 1;
     }
   }
 
@@ -419,29 +422,47 @@
     }
   }
 
-  // --x, --y: 처음 자리에서 움직인 거리. useMockup.js에서 넣는다
+  // 처음에는 프레임 안에 놓여 있다가 누르면 커진다
   &__mockup {
     position: absolute;
-    top: var(--rest-y);
-    left: var(--rest-x);
-    width: var(--rest-width);
-    height: calc(var(--rest-width) / 1.5);
-    cursor: grab;
-    opacity: 0.7;
-    translate: var(--x, 0) var(--y, 0);
-    touch-action: none;
+    top: 0;
+    left: 0;
+    width: var(--frame-width);
+    height: var(--frame-height);
+    translate: var(--frame-x) var(--frame-y);
+    transition:
+      translate var(--motion),
+      width var(--motion),
+      height var(--motion),
+      scale 0.4s;
 
-    // 마우스로는 끌지 않고 따라다니기만 하므로 아래의 박스와 링크를 가리지 않게 하고,
-    // 마우스가 섹션 밖에 있으면 숨긴다
-    @media (hover: hover) and (pointer: fine) {
+    // 안내 문구가 읽히도록 목업 위에 까는 흰색 딤
+    &::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      content: '';
+      background: $color-white;
+      opacity: 0;
+      transition: opacity 0.3s;
       pointer-events: none;
-      transition:
-        opacity 0.2s,
-        scale 0.2s;
+    }
 
-      &:not(.is-hovered) {
+    .in-use__frame:hover ~ &,
+    .in-use__frame:focus-visible ~ & {
+      scale: 1.04;
+
+      &::after {
+        opacity: 0.7;
+      }
+    }
+
+    // 누른 뒤에는 마우스가 올라가 있어도 원래 배율로 돌아온다
+    .is-expanded .in-use__frame ~ & {
+      scale: 1;
+
+      &::after {
         opacity: 0;
-        scale: 0.9;
       }
     }
 
@@ -459,31 +480,6 @@
       &.is-revealing {
         animation: in-use-reveal var(--reveal) var(--reveal-ease);
       }
-    }
-
-    .is-docked &,
-    .is-expanded & {
-      width: var(--frame-width);
-      height: var(--frame-height);
-      cursor: auto;
-      opacity: 1;
-      scale: 1;
-      translate: calc(var(--frame-x) - var(--rest-x)) calc(var(--frame-y) - var(--rest-y));
-      touch-action: auto;
-      transition:
-        translate var(--ease),
-        width var(--ease),
-        height var(--ease),
-        opacity 0.2s,
-        scale 0.2s;
-    }
-
-    .is-docked & {
-      --ease: var(--snap);
-    }
-
-    .is-expanded & {
-      --ease: var(--motion);
     }
   }
 }

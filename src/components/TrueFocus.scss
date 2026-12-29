@@ -29,44 +29,13 @@
 
   // 위치와 크기는 TrueFocus.jsx에서 넣는다
   &__frame {
+    --corner-x: -0.17em;
+    --corner-y: -0.02em;
+
     position: absolute;
     pointer-events: none;
     transition: 0.4s ease;
     transition-property: left, top, width, height;
-
-    span {
-      --offset-x: -0.17em;
-      --offset-y: -0.02em;
-
-      position: absolute;
-      width: 0.32em;
-      height: 0.32em;
-      border: 0 solid $color-primary;
-    }
-
-    .top-left {
-      top: var(--offset-y);
-      left: var(--offset-x);
-      border-width: 0.055em 0 0 0.055em;
-    }
-
-    .top-right {
-      top: var(--offset-y);
-      right: var(--offset-x);
-      border-width: 0.055em 0.055em 0 0;
-    }
-
-    .bottom-left {
-      bottom: var(--offset-y);
-      left: var(--offset-x);
-      border-width: 0 0 0.055em 0.055em;
-    }
-
-    .bottom-right {
-      right: var(--offset-x);
-      bottom: var(--offset-y);
-      border-width: 0 0.055em 0.055em 0;
-    }
   }
 
   // 모션 감소 설정: 모든 글자를 선명하게 두고 모서리만 바로 옮긴다

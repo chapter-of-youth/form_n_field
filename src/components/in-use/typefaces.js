@@ -88,8 +88,8 @@ const SHOP = {
 
 // Next Typeface를 누르면 이 순서로 넘어가고, 마지막 다음은 처음으로 돌아온다
 export const TYPEFACES = [
+  { id: 'forma', name: 'Forma', projects: [POSTER, STATIONERY, SHOP] },
   { id: 'elise', name: 'Élise', projects: [PERFUME, WINE, JEWELRY] },
   { id: 'mono', name: 'Mono', projects: [AUDIO, DRINK, WEAR] },
   { id: 'mellow', name: 'Mellow', projects: [DONUT, JELLY, LIP_BALM] },
-  { id: 'forma', name: 'Forma', projects: [POSTER, STATIONERY, SHOP] },
 ]

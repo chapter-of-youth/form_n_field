@@ -241,12 +241,12 @@
   &__about {
     max-width: 21em;
     font-family: $font-copy;
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     line-height: 1.4;
     letter-spacing: -0.02em;
 
     @include desktop {
-      font-size: clamp(1.8rem, 1.55vw, 3.2rem);
+      font-size: clamp(1.6rem, 1.55vw - 0.4rem, 2.8rem);
     }
 
     // 소제목 글자의 윗선을 글리프의 맨 위 가이드 라인에 맞춘다

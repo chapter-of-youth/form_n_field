@@ -1,0 +1,39 @@
+@use '../styles/variables' as *;
+
+// 크기는 em이라 font-size로 조절한다. --corner-x, --corner-y는 부모의 모서리에서 떨어진 거리다
+.focus-corners {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    width: 0.32em;
+    height: 0.32em;
+    border: 0 solid $color-primary;
+  }
+
+  .top-left {
+    top: var(--corner-y, 0em);
+    left: var(--corner-x, 0em);
+    border-width: 0.055em 0 0 0.055em;
+  }
+
+  .top-right {
+    top: var(--corner-y, 0em);
+    right: var(--corner-x, 0em);
+    border-width: 0.055em 0.055em 0 0;
+  }
+
+  .bottom-left {
+    bottom: var(--corner-y, 0em);
+    left: var(--corner-x, 0em);
+    border-width: 0 0 0.055em 0.055em;
+  }
+
+  .bottom-right {
+    right: var(--corner-x, 0em);
+    bottom: var(--corner-y, 0em);
+    border-width: 0 0.055em 0.055em 0;
+  }
+}

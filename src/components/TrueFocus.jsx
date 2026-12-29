@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import FocusCorners from './FocusCorners'
 import './TrueFocus.scss'
-
-const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
 
 // React Bits의 True Focus를 구절 단위로, 포인터를 올린 곳에 초점이 맞도록 고친 버전
 // lines: 줄마다 구절을 담은 배열, initial: 처음에 초점이 맞는 구절
@@ -46,9 +45,7 @@ function TrueFocus({ lines, initial }) {
       ))}
 
       <span className="true-focus__frame" ref={frameRef} aria-hidden="true">
-        {CORNERS.map((corner) => (
-          <span key={corner} className={corner} />
-        ))}
+        <FocusCorners />
       </span>
     </p>
   )

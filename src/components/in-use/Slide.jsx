@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import useMediaQuery from '../../hooks/useMediaQuery'
+import FocusCorners from '../FocusCorners'
 
 // slots: 목업마다 놓이는 썸네일 자리. 크게 보이는 목업은 바뀌기 전의 자리를 기억한다
 const INITIAL = { current: 0, previous: null, slots: [1, 1, 2] }
 
-// 서체 하나의 목업과 정보. mockup은 마우스를 따라다니는 첫 슬라이드에만 넘긴다
-function Slide({ typeface, nextName, phase, mockup, isActive, isVisible, onNext }) {
+// 서체 하나의 목업과 정보. onExpand는 프레임 안의 목업에서 시작하는 첫 슬라이드에만 넘긴다
+function Slide({ typeface, nextName, isExpanded, onExpand, isActive, isVisible, onNext }) {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [{ current, previous, slots }, setView] = useState(INITIAL)
   const thumbsRef = useRef(null)
@@ -33,17 +34,14 @@ function Slide({ typeface, nextName, phase, mockup, isActive, isVisible, onNext 
 
   return (
     <div
-      className={`in-use__stage is-${phase} ${isVisible ? '' : 'is-away'}`}
+      className={`in-use__stage ${isExpanded ? 'is-expanded' : ''} ${isVisible ? '' : 'is-away'}`}
       inert={!isActive}
     >
-      {mockup && (
-        // 키보드나 탭으로 눌러도 목업이 붙는다
-        <button type="button" className="in-use__frame" {...mockup.frameProps}>
-          {/* pathLength로 점선 개수를 고정해 크기가 변해도 이음매가 어긋나지 않는다 */}
-          <svg aria-hidden="true">
-            <rect width="100%" height="100%" rx="10" pathLength="100" />
-          </svg>
-          Bring it here
+      {onExpand && (
+        // 목업 위에 겹치는 버튼. 누르면 목업이 커진다
+        <button type="button" className="in-use__frame" onClick={onExpand}>
+          <FocusCorners />
+          <span className="in-use__hint">Click to explore</span>
         </button>
       )}
 
@@ -79,10 +77,7 @@ function Slide({ typeface, nextName, phase, mockup, isActive, isVisible, onNext 
         <ArrowRight aria-hidden="true" />
       </button>
 
-      <div
-        className={`in-use__mockup ${mockup?.isHovered ? 'is-hovered' : ''}`}
-        {...mockup?.mockupProps}
-      >
+      <div className="in-use__mockup">
         {projects.map(({ image, alt }, index) => {
           const isCurrent = index === current
           const isRevealing = isCurrent && previous !== null
