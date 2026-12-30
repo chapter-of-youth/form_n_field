@@ -4,6 +4,7 @@ import { Environment, Lightformer, MeshTransmissionMaterial } from '@react-three
 import { AdditiveBlending, BackSide, CanvasTexture, Color, SRGBColorSpace, Vector3 } from 'three'
 import { createAmpersandGeometry } from './ampersandGeometry'
 import { drawBackdrop } from './drawBackdrop'
+import { setSplashProgress } from '../../splash'
 
 const FPS = 30
 const FLOAT_RANGE = 10 // 위아래로 움직이는 폭(±px)
@@ -138,6 +139,7 @@ function Ampersand({ animated, onReady }) {
       texture = new CanvasTexture(image)
       texture.colorSpace = SRGBColorSpace
       setBackdrop(texture)
+      setSplashProgress(0.96) // 이제 &를 처음 그리는 일만 남았다
     })
 
     return () => {

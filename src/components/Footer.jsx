@@ -27,6 +27,11 @@ function Footer() {
           </a>
         </div>
 
+        <p className="footer__notice">
+          Form &amp; Field is a fictional type studio created for a personal portfolio project. All
+          typefaces belong to their respective creators.
+        </p>
+
         <div className="footer__sub">
           <p>Independent Type Foundry / Seoul, South Korea</p>
           <p>© {new Date().getFullYear()} Form &amp; Field. All rights reserved.</p>

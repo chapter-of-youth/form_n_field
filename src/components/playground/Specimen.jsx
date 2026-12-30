@@ -1,5 +1,7 @@
+import { ArrowUpRight } from 'lucide-react'
+
 // 고른 서체의 대표 글자와 설명, 추천 사용처. 내용은 typefaces.js에 있다
-function Specimen({ name, glyph, guides, about, uses, style }) {
+function Specimen({ name, glyph, guides, about, original, uses, style }) {
   return (
     <div className="playground__specimen">
       {/* 어느 서체든 맨 위 가이드 라인이 그래픽의 윗변에 오게 한다 */}
@@ -20,6 +22,13 @@ function Specimen({ name, glyph, guides, about, uses, style }) {
         <div className="playground__about">
           <p className="playground__label">About {name}</p>
           <p>{about}</p>
+          <p className="playground__original">
+            Original Typeface
+            <a href={original.href} target="_blank" rel="noreferrer">
+              {original.name}
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          </p>
         </div>
         <div className="playground__uses">
           <p className="playground__label">Best for</p>

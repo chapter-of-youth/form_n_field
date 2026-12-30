@@ -40,13 +40,34 @@
       .splash.is-done {
         transform: translateY(-100%);
       }
+      .splash__body {
+        position: relative;
+        font-size: clamp(26px, 4vw, 72px);
+      }
+      /* 문장과 따로 움직이는 로딩 선. 다 차면 문장과 길이가 같다. 어디까지 갈지는 src/splash.js가 정한다.
+         다음 단계를 기다리는 동안에도 멈추지 않게 아주 길게 느려지며 나아간다. 색은 _variables.scss의 $color-primary와 같다 */
+      .splash__line {
+        position: absolute;
+        top: calc(100% + 0.15em);
+        left: 0;
+        width: 100%;
+        height: max(4px, 0.1em);
+        background: #0000dc;
+        transform: scaleX(0.4);
+        transform-origin: left;
+        animation: splash-line 8s cubic-bezier(0.1, 0.6, 0.3, 1); /* 스크립트가 도착하기 전까지 */
+      }
+      @keyframes splash-line {
+        0% {
+          transform: scaleX(0);
+        }
+      }
       /* 한 번 도는 시간 2초: 다섯 단어가 0.26초(13%)씩 차례로 선명해지고, 잠시 머문 뒤 사라져 다시 시작한다.
          첫 번이 끝나는 시점은 src/splash.js의 FIRST_PASS와 맞춘다.
          opacity와 filter만 쓰므로 &를 준비하느라 화면이 바쁠 때도 잘 멈추지 않는다 */
       .splash__text {
         margin: 0;
         font-family: 'Poppins', sans-serif;
-        font-size: clamp(26px, 4vw, 72px);
         font-weight: 600;
         line-height: 1.3;
         letter-spacing: -0.03em;
@@ -148,7 +169,8 @@
           transform: none;
         }
         .splash__text,
-        .splash__text span {
+        .splash__text span,
+        .splash__line {
           animation: none;
         }
       }
@@ -156,9 +178,12 @@
   </head>
   <body>
     <div id="splash" class="splash" role="status" aria-label="Loading">
-      <p class="splash__text" aria-hidden="true">
-        <span>It</span> <span>starts</span> <span>with</span> <span>a</span> <span>line.</span>
-      </p>
+      <div class="splash__body" aria-hidden="true">
+        <p class="splash__text">
+          <span>It</span> <span>starts</span> <span>with</span> <span>a</span> <span>line.</span>
+        </p>
+        <div class="splash__line"></div>
+      </div>
     </div>
     <!-- 스플래시에 가려진 동안에는 초점이 들어가지 않게 한다 -->
     <div id="root" inert></div>

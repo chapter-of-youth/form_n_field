@@ -1,12 +1,16 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
 import useMediaQuery from '../hooks/useMediaQuery'
-import { finishSplash } from '../splash'
+import { finishSplash, setSplashProgress } from '../splash'
 import ampersandImage from '../assets/ampersand.webp'
 import shadowImage from '../assets/ampersand-shadow.webp'
 import './Hero.scss'
 
-const GlassAmpersand = lazy(() => import('./hero/GlassAmpersand'))
+const GlassAmpersand = lazy(async () => {
+  const module = await import('./hero/GlassAmpersand')
+  setSplashProgress(0.92)
+  return module
+})
 
 // 파란 타원 궤도와 그 위를 도는 두 점의 출발 위치
 const ORBIT = {
@@ -39,6 +43,7 @@ function Hero() {
 
   // 새로고침으로 아래쪽에서 시작하면 &가 그려지지 않으므로 기다리지 않는다
   useEffect(() => {
+    setSplashProgress(0.88) // 페이지가 만들어졌다
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) finishSplash()
     })
