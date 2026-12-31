@@ -184,13 +184,9 @@
     margin-top: 2rem;
     padding-top: 3.2rem;
     border-top: 1px solid $color-secondary;
-    // 좁은 모바일은 대표 글자 옆에 추천 사용처, 그 아래에 설명을 놓는다
-    grid-template:
-      'glyph uses' auto
-      'about about' auto / minmax(0, 1fr) 13.2rem;
 
     @include mobile-wide {
-      grid-template: none / 24% 1fr;
+      grid-template-columns: 24% 1fr;
       align-items: start;
     }
 
@@ -206,8 +202,7 @@
   }
 
   &__glyph {
-    grid-area: glyph;
-    width: min(100%, 18rem);
+    width: 18rem;
     overflow: visible;
     pointer-events: none; // 글자 상자가 보이는 글자보다 커서 위의 선택 상자를 덮어도 클릭을 막지 않게 한다
 
@@ -224,21 +219,20 @@
     }
 
     @include mobile-wide {
-      grid-area: auto;
       width: 100%;
     }
   }
 
   &__body {
-    display: contents; // 좁은 모바일에서는 설명과 추천 사용처를 바깥 그리드에 바로 놓는다
+    display: flex;
+    flex-direction: column;
+    gap: 2.4rem;
 
     // 자리가 모자라면 추천 사용처가 설명 아래로 내려간다
     @include mobile-wide {
-      display: flex;
       flex-flow: row wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 2.4rem;
     }
 
     @include tablet {
@@ -261,7 +255,6 @@
   }
 
   &__about {
-    grid-area: about;
     max-width: 21em;
     font-family: $font-copy;
     font-size: 1.5rem;
@@ -324,7 +317,6 @@
   }
 
   &__uses {
-    grid-area: uses;
     flex-shrink: 0;
     font-size: 1.6rem;
     line-height: 1.5;
@@ -339,14 +331,9 @@
     }
 
     .playground__label {
-      margin-top: -0.4em; // 윗선을 대표 글자의 맨 위 가이드 라인에 맞춘다
       font-size: inherit; // 아래 목록과 같은 크기
       line-height: inherit;
       color: $color-primary;
-
-      @include mobile-wide {
-        margin-top: 0;
-      }
     }
   }
 

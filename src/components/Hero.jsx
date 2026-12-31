@@ -37,6 +37,7 @@ function supportsWebGL() {
 
 function Hero() {
   const isWide = useMediaQuery('(min-width: 768px)')
+  const isDiagonal = useMediaQuery('(min-width: 480px)') // Hero.scss에서 글자를 대각선으로 놓는 너비
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const [hasWebGL] = useState(supportsWebGL)
   const isLive = isWide && hasWebGL
@@ -82,7 +83,7 @@ function Hero() {
               </Suspense>
             ) : (
               <img
-                src={isWide ? ampersandImage : ampersandMobileImage}
+                src={isDiagonal ? ampersandImage : ampersandMobileImage}
                 alt=""
                 onLoad={() => document.fonts.ready.then(finishSplash)}
               />

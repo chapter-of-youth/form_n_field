@@ -11,7 +11,8 @@ import * as mellowOutline from './mellowOutline'
 // 서체별 비주얼. 오브젝트의 위치와 서체명의 크기는 Typefaces.scss에서 정한다
 // images: 놓는 순서대로 쓰는 이미지. 뒤에 있을수록 위에 겹치고, 한 서체에 최대 두 종류 여섯 개까지 쓴다
 // boxes: 포커싱 박스의 처음 위치 [x, y, 너비, 높이]. 슬라이드에 대한 비율이다
-// compactBoxes: 태블릿과 모바일에서 쓰는 박스
+// compactBoxes: 태블릿에서 쓰는 박스
+// mobileBoxes: 모바일에서 쓰는 박스. 하나는 글자에 걸치고, 하나는 크게 아래에 두어 하단을 채운다
 export const VISUALS = {
   forma: {
     images: [appleImage, appleImage, appleImage],
@@ -25,6 +26,11 @@ export const VISUALS = {
     compactBoxes: [
       [0.17, 0.2, 0.32, 0.27],
       [0.5, 0.32, 0.4, 0.24],
+    ],
+    // 글자 m과 사과 꼭지, 사과 껍질
+    mobileBoxes: [
+      [0.5, 0.15, 0.4, 0.31],
+      [0.12, 0.52, 0.6, 0.3],
     ],
   },
   elise: {
@@ -40,6 +46,11 @@ export const VISUALS = {
       [0.27, 0.17, 0.3, 0.23],
       [0.27, 0.43, 0.5, 0.2],
     ],
+    // 글자 l, i와 꽃잎 끝, 수술과 아래 꽃잎
+    mobileBoxes: [
+      [0.27, 0.17, 0.3, 0.23],
+      [0.2, 0.44, 0.62, 0.35],
+    ],
   },
   mono: {
     images: [metalImage, metalImage, metalImage],
@@ -53,6 +64,11 @@ export const VISUALS = {
     compactBoxes: [
       [0.55, 0.12, 0.204, 0.32],
       [0.17, 0.55, 0.5, 0.2],
+    ],
+    // 글자 n과 작은 큐브, 큰 큐브의 모서리
+    mobileBoxes: [
+      [0.55, 0.12, 0.204, 0.32],
+      [0.1, 0.53, 0.6, 0.33],
     ],
   },
   mellow: {
@@ -74,6 +90,11 @@ export const VISUALS = {
     compactBoxes: [
       [0.76, 0.115, 0.2, 0.36],
       [0.36, 0.62, 0.5, 0.2],
+    ],
+    // 글자 w와 진분홍 풍선, 큰 풍선과 매듭
+    mobileBoxes: [
+      [0.76, 0.115, 0.2, 0.36],
+      [0.28, 0.54, 0.62, 0.31],
     ],
   },
 }

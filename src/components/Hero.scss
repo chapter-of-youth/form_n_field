@@ -4,7 +4,8 @@
 .hero {
   overflow-x: clip; // 그림자가 좁은 화면 밖으로 나가 가로 스크롤을 만들지 않게 한다
 
-  // 모바일은 헤더를 뺀 한 화면에 소개 문구 → 글자 → 스크롤 링크 순으로 쌓고, 태블릿부터 글자 옆 빈자리에 얹는다
+  // 태블릿 전까지는 소개 문구 → 글자 → 스크롤 링크 순으로 쌓고, 태블릿부터 글자 옆 빈자리에 얹는다.
+  // 좁은 모바일은 헤더를 뺀 한 화면을 채운다
   .inner {
     display: flex;
     flex-direction: column;
@@ -13,7 +14,7 @@
     min-height: calc(100svh - var(--header-height));
     padding-block: 2.4rem;
 
-    @include tablet {
+    @include mobile-wide {
       gap: 3.2rem;
       min-height: 0;
     }
@@ -76,7 +77,8 @@
   }
 
   // 글자가 실제로 차지하는 영역. 궤도 위치의 기준이 된다
-  // 모바일은 Form을 위, Field를 아래에 두고 그 사이에 &를 놓는다. 안의 크기는 모두 글자 크기(em) 기준이다.
+  // 좁은 모바일은 Form을 위, Field를 아래에 두고 그 사이에 &를 놓는다. 그보다 넓으면 대각선으로 놓는다.
+  // 좁은 모바일에서 안의 크기는 모두 글자 크기(em) 기준이다.
   // ampersand-mobile.webp에 비친 글자는 이 배치에 맞춰 캡처한 것이라, 비율을 바꾸면 다시 캡처해야 한다
   &__visual {
     --glass-height: 1.3em;
@@ -93,7 +95,7 @@
     // 화면 너비를 채우되, 헤더와 위아래 문구(16.7rem)를 뺀 높이 안에 들어오는 크기
     font-size: min(64vw, max((100svh - var(--header-height) - 16.7rem) / 2, 13rem));
 
-    @include tablet {
+    @include mobile-wide {
       --glass-height: 99.8%;
       --glass-top: 46%;
       --glass-left: 49.4%;
@@ -104,7 +106,7 @@
       height: auto;
       font-size: inherit;
 
-      // WebGL 미지원 환경에서 쓰는 ampersand.webp는 이 크기에 맞춰 캡처한 것이다
+      // 태블릿 전까지와 WebGL 미지원 환경에서 쓰는 ampersand.webp는 이 크기에 맞춰 캡처한 것이다
       &.is-static {
         --glass-height: 81.8%;
       }
@@ -122,7 +124,7 @@
     transform: translate(-50%, -50%);
     pointer-events: none;
 
-    @include tablet {
+    @include mobile-wide {
       top: 53.7%;
       left: 51.9%;
       width: 94.3%;
@@ -227,7 +229,7 @@
     line-height: 1;
     translate: -0.02em; // 글자에 포함된 여백 때문에 오른쪽으로 치우쳐 보이는 것을 보정한다
 
-    @include tablet {
+    @include mobile-wide {
       translate: none;
       // 두 단어(약 1.24em)가 헤더를 뺀 한 화면 안에 들어오는 크기
       font-size: min(42vw, calc((100svh - var(--header-height) - 4.8rem) / 1.24));
@@ -242,7 +244,7 @@
       letter-spacing: -0.04em;
       transform: scaleX(0.71);
 
-      @include tablet {
+      @include mobile-wide {
         align-self: flex-start;
         margin-left: -0.02em;
         transform-origin: left center;
@@ -253,7 +255,7 @@
       letter-spacing: -0.035em;
       transform: scaleX(0.77);
 
-      @include tablet {
+      @include mobile-wide {
         align-self: flex-end;
         margin-top: -0.33em;
         margin-right: 0.019em;

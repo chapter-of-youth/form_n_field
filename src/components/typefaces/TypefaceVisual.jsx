@@ -5,8 +5,11 @@ import FocusBoxes from './FocusBoxes'
 // 좁은 화면에서는 스크롤할 자리가 남도록 박스의 최대 크기를 제한한다
 const COMPACT_MAX = [0.8, 0.45]
 
-function TypefaceVisual({ name, images, outline, boxes, compactBoxes }) {
+function TypefaceVisual({ name, images, outline, boxes, compactBoxes, mobileBoxes }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
+  const isTablet = useMediaQuery('(min-width: 768px)')
+  const layout = isDesktop ? 'desktop' : isTablet ? 'tablet' : 'mobile'
+  const initial = { desktop: boxes, tablet: compactBoxes, mobile: mobileBoxes }[layout]
 
   return (
     <>
@@ -14,8 +17,8 @@ function TypefaceVisual({ name, images, outline, boxes, compactBoxes }) {
       <GlassObjects images={images} />
 
       <FocusBoxes
-        key={isDesktop ? 'desktop' : 'compact'}
-        initial={isDesktop ? boxes : compactBoxes}
+        key={layout}
+        initial={initial}
         maxSize={isDesktop ? undefined : COMPACT_MAX}
         hasEdges={isDesktop}
       >

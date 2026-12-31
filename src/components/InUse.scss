@@ -223,7 +223,7 @@
     width: var(--frame-width);
     height: var(--frame-height);
     font-size: clamp(1.8rem, 2cqw, 3.6rem);
-    color: $color-primary;
+    color: $color-white;
     translate: var(--frame-x) var(--frame-y);
     transition:
       translate var(--motion),
@@ -476,13 +476,13 @@
       height var(--motion),
       scale 0.4s;
 
-    // 안내 문구가 읽히도록 목업 위에 까는 흰색 딤
+    // 안내 문구가 읽히도록 목업 위에 까는 검은색 딤
     &::after {
       position: absolute;
       inset: 0;
       z-index: 1;
       content: '';
-      background: $color-white;
+      background: $color-secondary;
       opacity: 0;
       transition: opacity 0.3s;
       pointer-events: none;
@@ -493,7 +493,7 @@
       scale: 1.04;
 
       &::after {
-        opacity: 0.7;
+        opacity: 0.6;
       }
     }
 
