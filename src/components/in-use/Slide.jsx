@@ -12,6 +12,7 @@ function Slide({ typeface, nextName, isExpanded, onExpand, isActive, isVisible, 
   const [{ current, previous, slots }, setView] = useState(INITIAL)
   const thumbsRef = useRef(null)
   const { id, name, projects } = typeface
+  const [category, title] = projects[0].lines
 
   // 누른 썸네일과 큰 목업의 자리를 맞바꾼다. 바뀌는 중에는 새로 누르지 못한다
   const select = (index) => {
@@ -46,6 +47,16 @@ function Slide({ typeface, nextName, isExpanded, onExpand, isActive, isVisible, 
       )}
 
       <h3 className={`in-use__name is-${id}`}>{name}</h3>
+
+      {onExpand && (
+        // 목업이 커지기 전에 미리 보여주는 정보. 커지면 아래의 in-use__info가 대신한다
+        <div className="in-use__caption">
+          <p>
+            <strong>{title}</strong>
+          </p>
+          <p>{category}</p>
+        </div>
+      )}
 
       <div className="in-use__info">
         {projects[current].lines.map((line) => (

@@ -108,11 +108,15 @@
     --frame-y: 29.7cqw;
     --frame-width: 63cqw;
     --frame-height: 42cqw;
+    --corner-size: min(10.5vw, 6rem); // 초점 모서리의 크기. Studio의 카피에 맞춘다
     --name-x: calc(50cqw - 50%);
     --name-y: 98cqw;
     --name-size: 29cqw; // 첫 서체(Forma)가 무대 안에 들어오는 크기
     --name-scale: 1;
     --name-align: 0;
+    --caption-size: clamp(1.8rem, 1.9cqw, 3.6rem);
+    --caption-center: 50cqw; // 서체명의 가로 가운데
+    --caption-y: calc(98cqw + var(--name-size) * 0.7 + 4cqw);
     --info-y: 97cqw;
     --info-size: clamp(1.6rem, 1.5cqw, 3rem);
 
@@ -136,13 +140,23 @@
     }
 
     @include tablet {
-      --frame-x: 15.55cqw;
-      --frame-y: calc(50cqh - 7.5cqw);
-      --frame-width: 22.5cqw;
-      --frame-height: 15cqw;
+      // 초점 모서리의 윗선은 서체명의 윗선에, 아랫선은 그 아래 정보의 마지막 밑선에 맞는 높이.
+      // 2.456은 정보 첫 줄의 위에서 둘째 줄의 밑선까지의 거리(em)다
+      --start-height: calc(
+        var(--name-size) * 0.7 + 2.4cqw + var(--caption-size) * 2.456 - var(--corner-size) * 0.4
+      );
+      --start-y: calc(50cqh - var(--start-height) / 2);
+      --frame-x: calc(38.05cqw - var(--start-height) * 1.5); // 오른쪽 끝을 고정해 서체명과의 간격을 지킨다
+      --frame-y: var(--start-y);
+      --frame-width: calc(var(--start-height) * 1.5);
+      --frame-height: var(--start-height);
       --name-x: calc(68.6cqw - 50%);
-      --name-y: calc(50cqh - 50%);
+      --corner-size: min(6.3vw, 13svh);
+      --name-top: calc(var(--start-y) - var(--corner-size) * 0.2);
+      --name-y: var(--name-top);
       --name-size: 16cqw;
+      --caption-center: 68.6cqw;
+      --caption-y: calc(var(--name-top) + var(--name-size) * 0.7 + 2.4cqw);
       --info-y: 6.3cqw;
 
       // 커진 목업과 정보가 한 화면에 들어오는 높이
@@ -174,6 +188,7 @@
     }
 
     @include desktop {
+      --corner-size: min(5.4vw, 13svh);
       --info-y: 4.6cqw;
     }
 
@@ -208,20 +223,12 @@
       opacity: 0;
     }
 
-    // Studio의 카피에 맞춘 초점 모서리와 같은 크기. 목업이 살짝 커져도 닿지 않게 바깥으로 띄운다
+    // 목업이 살짝 커져도 닿지 않게 바깥으로 띄운다
     .focus-corners {
       --corner-x: -0.2em;
       --corner-y: -0.2em;
 
-      font-size: min(10.5vw, 6rem);
-
-      @include tablet {
-        font-size: min(6.3vw, 13svh);
-      }
-
-      @include desktop {
-        font-size: min(5.4vw, 13svh);
-      }
+      font-size: var(--corner-size);
     }
   }
 
@@ -285,6 +292,28 @@
       font-weight: 700;
       line-height: 0.7;
       letter-spacing: -0.03em;
+    }
+  }
+
+  // 처음 배치에서 서체명 아래에 놓이는 정보. 목업이 커지면 사라진다
+  &__caption {
+    position: absolute;
+    top: var(--caption-y);
+    left: calc(var(--caption-center) - var(--name-size) * 1.542); // F의 왼쪽 획에 맞춘다
+    font-size: var(--caption-size);
+    font-weight: 300;
+    line-height: 1.4;
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+
+    strong {
+      font-weight: 700;
+    }
+
+    .is-expanded & {
+      visibility: hidden;
+      opacity: 0;
     }
   }
 

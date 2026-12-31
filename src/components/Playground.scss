@@ -194,6 +194,7 @@
   &__glyph {
     width: 18rem;
     overflow: visible;
+    pointer-events: none; // 글자 상자가 보이는 글자보다 커서 위의 선택 상자를 덮어도 클릭을 막지 않게 한다
 
     text {
       font-size: 1000px; // viewBox 기준. 화면에서는 그래픽 크기에 맞춰 줄어든다
