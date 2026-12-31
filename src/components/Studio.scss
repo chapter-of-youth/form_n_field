@@ -87,7 +87,7 @@
     }
   }
 
-  // 모바일은 그래픽 → 소개 → 링크 순으로 쌓고, 태블릿부터 한 줄에 놓는다
+  // 좁은 모바일은 그래픽 → 소개 → 링크 순으로 쌓고, 넓은 모바일부터 그래픽을 줄여 소개와 나란히 놓는다
   &__info {
     display: grid;
     flex: 1;
@@ -95,9 +95,13 @@
     gap: 2.4rem;
     padding-block: 3.2rem;
 
+    @include mobile-wide {
+      grid-template-columns: 24% 1fr;
+      align-items: center;
+    }
+
     @include tablet {
       grid-template-columns: 20% 1fr;
-      align-items: center;
       column-gap: 3.2rem;
     }
 
@@ -130,7 +134,7 @@
       stroke: $color-primary;
     }
 
-    @include tablet {
+    @include mobile-wide {
       width: 100%;
     }
   }
@@ -141,11 +145,16 @@
     align-items: flex-start;
     gap: 2.4rem;
 
-    // 링크를 소개 문구의 마지막 줄에 맞춘다
-    @include tablet {
-      flex-direction: row;
+    // 링크를 소개 문구의 마지막 줄에 맞춘다. 자리가 모자라면 링크가 문구 아래로 내려간다
+    @include mobile-wide {
+      flex-flow: row wrap;
       align-items: last baseline;
       justify-content: space-between;
+      gap: 0.8rem 2.4rem;
+    }
+
+    @include tablet {
+      flex-wrap: nowrap;
       gap: 3.2rem;
     }
   }
@@ -156,6 +165,14 @@
     font-size: 1.6rem;
     line-height: 1.4;
     letter-spacing: -0.02em;
+
+    @include mobile-wide {
+      flex: 1 1 26rem; // 이보다 좁아지면 링크를 아래로 내린다
+    }
+
+    @include tablet {
+      flex: initial;
+    }
 
     @include desktop {
       font-size: clamp(1.6rem, 1.55vw - 0.4rem, 2.8rem);

@@ -203,33 +203,33 @@ $slide-colors: (
     }
   }
 
-  // 사과 배치: 왼쪽, 오른쪽, 가운데 순
+  // 오브젝트는 1024px보다 좁은 화면에서 몇 개를 숨겨 서체명과 박스가 돋보이게 한다
+  // 사과 배치: 왼쪽, 오른쪽, 가운데 순. 좁은 화면은 왼쪽을 뺀 2개
   .is-forma img {
     &:nth-of-type(1) {
-      top: 70%;
-      left: -38%;
-      width: 72%;
-      rotate: -24deg;
+      display: none;
     }
 
     &:nth-of-type(2) {
-      top: 24%;
-      left: 80%;
-      width: 52%;
+      top: 25%;
+      left: 82%;
+      width: 44%;
       rotate: 14deg;
     }
 
     &:nth-of-type(3) {
-      top: 34%;
-      left: 2%;
-      width: 104%;
+      top: 35%;
+      left: 8%;
+      width: 88%;
     }
 
     @include desktop {
       &:nth-of-type(1) {
+        display: block;
         top: 50%;
         left: -26%;
         width: 44%;
+        rotate: -24deg;
       }
 
       &:nth-of-type(2) {
@@ -265,27 +265,26 @@ $slide-colors: (
     }
   }
 
-  // 백합 배치: 왼쪽, 가운데 순
+  // 백합 배치: 왼쪽, 가운데 순. 좁은 화면은 가운데 1개
   .is-elise img {
     &:nth-of-type(1) {
-      top: 40%;
-      left: -80%;
-      width: 110%;
+      display: none;
     }
 
     &:nth-of-type(2) {
-      top: 34%;
-      left: -15%;
-      width: 130%;
+      top: 35%;
+      left: -6%;
+      width: 112%;
 
       @include tablet {
-        left: 0;
-        width: 100%;
+        left: 6%;
+        width: 88%;
       }
     }
 
     @include desktop {
       &:nth-of-type(1) {
+        display: block;
         top: 36%;
         left: -23%;
         width: 50%;
@@ -335,26 +334,23 @@ $slide-colors: (
     }
   }
 
-  // 큐브 배치: 왼쪽, 오른쪽, 가운데 순
+  // 큐브 배치: 왼쪽, 오른쪽, 가운데 순. 좁은 화면은 오른쪽을 뺀 2개
   .is-mono img {
     &:nth-of-type(1) {
-      top: 48%;
-      left: -26%;
-      width: 100%;
+      top: 50%;
+      left: -20%;
+      width: 86%;
       rotate: -10deg;
     }
 
     &:nth-of-type(2) {
-      top: 58%;
-      left: 86%;
-      width: 40%;
-      rotate: 8deg;
+      display: none;
     }
 
     &:nth-of-type(3) {
-      top: 30%;
-      left: 47%;
-      width: 40%;
+      top: 31%;
+      left: 49%;
+      width: 35%;
     }
 
     @include desktop {
@@ -365,9 +361,11 @@ $slide-colors: (
       }
 
       &:nth-of-type(2) {
+        display: block;
         top: 60%;
         left: 88%;
         width: 15%;
+        rotate: 8deg;
       }
 
       &:nth-of-type(3) {
@@ -390,66 +388,64 @@ $slide-colors: (
   }
 
   // 풍선 배치: 왼쪽, 가운데 작은 것, 오른쪽 아래, 큰 것, 왼쪽 아래, 글자 w 아래 순
+  // 좁은 화면은 왼쪽과 오른쪽 아래를 뺀 4개
   // 흰 링크가 읽히도록 왼쪽 아래에는 진한 풍선을 둔다
   .is-mellow img {
     &:nth-of-type(1) {
-      top: 34%;
-      left: -16%;
-      width: 38%;
+      display: none;
     }
 
     &:nth-of-type(2) {
-      top: 31%;
-      left: 30%;
-      width: 28%;
+      top: 32%;
+      left: 32%;
+      width: 24%;
     }
 
     &:nth-of-type(3) {
-      top: 70%;
-      left: 78%;
-      width: 44%;
+      display: none;
     }
 
     &:nth-of-type(4) {
-      top: 45%;
-      left: -8%;
-      width: 102%;
+      top: 47%;
+      left: -4%;
+      width: 88%;
       rotate: -24deg;
 
       @include tablet {
-        top: 39%;
-        left: 0%;
-        width: 85%;
+        top: 42%;
+        left: 3%;
+        width: 73%;
       }
     }
 
     &:nth-of-type(5) {
-      top: 82%;
-      left: -10%;
-      width: 46%;
+      top: 83%;
+      left: -9%;
+      width: 40%;
       rotate: 20deg;
 
       @include tablet {
-        top: 80%;
-        left: -6%;
-        width: 34%;
+        top: 81%;
+        left: -5%;
+        width: 30%;
       }
     }
 
     &:nth-of-type(6) {
-      top: 29%;
-      left: 52%;
-      width: 48%;
+      top: 30%;
+      left: 56%;
+      width: 42%;
 
       @include tablet {
-        top: 27%;
-        left: 68%;
-        width: 36%;
+        top: 28%;
+        left: 70%;
+        width: 32%;
       }
     }
 
     @include desktop {
       &:nth-of-type(1) {
+        display: block;
         top: 50%;
         left: -5%;
         width: 20%;
@@ -462,6 +458,7 @@ $slide-colors: (
       }
 
       &:nth-of-type(3) {
+        display: block;
         top: 68%;
         left: 84.5%;
         width: 21.8%;

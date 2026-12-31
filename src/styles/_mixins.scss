@@ -1,5 +1,11 @@
 @use 'variables' as *;
 
+@mixin mobile-wide {
+  @media (min-width: $bp-mobile-wide) {
+    @content;
+  }
+}
+
 @mixin tablet {
   @media (min-width: $bp-tablet) {
     @content;

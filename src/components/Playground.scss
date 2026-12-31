@@ -185,9 +185,13 @@
     padding-top: 3.2rem;
     border-top: 1px solid $color-secondary;
 
+    @include mobile-wide {
+      grid-template-columns: 24% 1fr;
+      align-items: start;
+    }
+
     @include tablet {
       grid-template-columns: 20% 1fr;
-      align-items: start;
       column-gap: 3.2rem;
     }
 
@@ -214,7 +218,7 @@
       opacity: 0.25;
     }
 
-    @include tablet {
+    @include mobile-wide {
       width: 100%;
     }
   }
@@ -224,10 +228,15 @@
     flex-direction: column;
     gap: 2.4rem;
 
-    @include tablet {
-      flex-direction: row;
+    // 자리가 모자라면 추천 사용처가 설명 아래로 내려간다
+    @include mobile-wide {
+      flex-flow: row wrap;
       align-items: baseline;
       justify-content: space-between;
+    }
+
+    @include tablet {
+      flex-wrap: nowrap;
       gap: 3.2rem;
     }
   }
@@ -252,13 +261,21 @@
     line-height: 1.4;
     letter-spacing: -0.02em;
 
+    @include mobile-wide {
+      flex: 1 1 26rem; // 이보다 좁아지면 추천 사용처를 아래로 내린다
+    }
+
+    @include tablet {
+      flex: initial;
+    }
+
     @include desktop {
       font-size: clamp(1.5rem, 1.55vw - 0.5rem, 2.7rem);
     }
 
     // 소제목 글자의 윗선을 글리프의 맨 위 가이드 라인에 맞춘다
     .playground__label {
-      @include tablet {
+      @include mobile-wide {
         margin-top: -0.34em;
       }
     }
@@ -305,7 +322,7 @@
     line-height: 1.5;
 
     // 서체를 바꿔도 줄의 시작 위치가 움직이지 않게 너비를 고정한다
-    @include tablet {
+    @include mobile-wide {
       width: 10em;
     }
 

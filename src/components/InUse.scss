@@ -103,26 +103,41 @@
     --reveal: 0.9s; // 목업이 바뀔 때 넓어지는 시간
     --reveal-ease: cubic-bezier(0.65, 0, 0.2, 1);
 
+    // 모바일에서 커진 뒤의 자리. 목업 아래 왼쪽에 서체명과 정보, 오른쪽에 썸네일을 놓는다. 무대 높이에도 쓰므로 cqw 대신 무대 너비를 직접 구한다
+    --stage-width: calc(100vw - var(--gutter) * 2);
+    // 좁으면 4:3, 넓어질수록 이미지 원본 비율(16:9)에 가까워져 지나치게 길어지지 않는다
+    --big-height: max(var(--stage-width) * 0.5625, min(var(--stage-width) * 0.75, 34rem));
+    --big-name-y: calc(var(--big-height) + 2.8rem);
+    // 서체명부터 정보 세 줄, Next Typeface까지의 높이
+    --text-height: calc(var(--info-y) - var(--big-name-y) + var(--info-size) * 5.35 + 2.4rem);
+    --thumb-gap: 0.8rem;
+    --thumb-width: min(var(--stage-width) * 0.36, var(--stage-width) - 21.6rem); // 21.6rem은 Next Typeface가 들어갈 자리
+    // 썸네일 두 개의 위아래 끝을 왼쪽 글에 맞추고, 넓은 화면에서는 너무 납작해지지 않게 한다
+    --thumb-height: max((var(--text-height) - var(--thumb-gap)) / 2, var(--thumb-width) / 2.4);
+
     // 처음 배치. x, y는 왼쪽 위 모서리의 위치다
+    // 목업, 서체명, 정보를 한 묶음으로 무대의 세로 가운데에 놓는다
+    --start-gap: min(16cqw, 6rem); // 목업과 서체명 사이
+    --start-y: calc(50cqh - (66.3cqw + var(--start-gap) + var(--caption-size) * 2.456) / 2);
     --frame-x: 18.5cqw;
-    --frame-y: 29.7cqw;
+    --frame-y: var(--start-y);
     --frame-width: 63cqw;
     --frame-height: 42cqw;
     --corner-size: min(10.5vw, 6rem); // 초점 모서리의 크기. Studio의 카피에 맞춘다
     --name-x: calc(50cqw - 50%);
-    --name-y: 98cqw;
+    --name-y: calc(var(--start-y) + 42cqw + var(--start-gap));
     --name-size: 29cqw; // 첫 서체(Forma)가 무대 안에 들어오는 크기
     --name-scale: 1;
     --name-align: 0;
     --caption-size: clamp(1.8rem, 1.9cqw, 3.6rem);
     --caption-center: 50cqw; // 서체명의 가로 가운데
-    --caption-y: calc(98cqw + var(--name-size) * 0.7 + 4cqw);
-    --info-y: 97cqw;
+    --caption-y: calc(var(--start-y) + 66.3cqw + var(--start-gap));
+    --info-y: calc(var(--big-name-y) + var(--stage-width) * 0.0605 + 1.6rem); // 작아진 서체명의 높이와 여백
     --info-size: clamp(1.6rem, 1.5cqw, 3rem);
 
     position: relative;
     grid-area: 1 / 1;
-    height: 150vw;
+    height: calc(var(--big-name-y) + var(--thumb-height) * 2 + var(--thumb-gap));
     container-type: size;
 
     // 넘어가는 동안에만 옅은 카드가 드러난다. --card는 0~1
@@ -168,9 +183,9 @@
       --frame-x: 0cqw;
       --frame-y: 0cqw;
       --frame-width: 100cqw;
-      --frame-height: 75cqw;
+      --frame-height: var(--big-height);
       --name-x: 0cqw;
-      --name-y: 86cqw;
+      --name-y: var(--big-name-y);
       --name-scale: 0.298;
 
       @include tablet {
@@ -363,36 +378,29 @@
     --delay: 0.9s;
 
     display: grid;
-    top: 124cqw;
+    top: var(--big-name-y);
     right: 0;
-    left: 0;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.2rem;
+    gap: var(--thumb-gap);
+    width: var(--thumb-width);
 
     @include tablet {
       --info-end: calc(var(--info-y) + var(--info-size) * 4.35 + 2.4rem); // 정보 세 줄과 여백
       --bottom: calc(var(--info-size) * 1.45 + 2.4rem); // Next Typeface가 들어갈 자리
       // 창이 낮으면 정보를 침범하지 않도록 남는 높이만큼 줄어든다
-      --height: min(7.8cqw, (100cqh - var(--info-end) - var(--bottom) - 1.2rem) / 2);
+      --thumb-gap: 1.2rem;
+      --thumb-height: min(7.8cqw, (100cqh - var(--info-end) - var(--bottom) - var(--thumb-gap)) / 2);
 
-      top: max(62cqh - var(--height) - 0.6rem, var(--info-end)); // 62cqh가 두 썸네일의 가운데
-      left: 72cqw;
-      grid-template-columns: 1fr;
+      top: max(62cqh - var(--thumb-height) - 0.6rem, var(--info-end)); // 62cqh가 두 썸네일의 가운데
+      width: 28cqw;
     }
   }
 
   &__thumb {
     position: relative;
-    aspect-ratio: 2.2;
+    height: var(--thumb-height);
     overflow: hidden;
     container-type: inline-size;
-    grid-area: 1 / var(--slot);
-
-    @include tablet {
-      grid-area: var(--slot) / 1;
-      aspect-ratio: auto;
-      height: var(--height);
-    }
+    grid-area: var(--slot) / 1;
 
     // 크게 보이는 목업의 썸네일은 숨긴다
     &.is-current {
@@ -410,12 +418,15 @@
 
     // 흐려진 가장자리가 보이지 않도록 이미지를 썸네일보다 크게 깐다
     img {
+      --image-height: max(67.5cqw, 140%); // 16:9 이미지의 높이. 썸네일이 정사각형에 가까우면 넘치게 키운다
+
       position: absolute;
-      top: max(50% - var(--focus-y) * 67.5cqw, 105% - 67.5cqw);
+      top: max(50% - var(--focus-y) * var(--image-height), 105% - var(--image-height));
       left: -10cqw;
       width: 120cqw;
       max-width: none;
-      height: 67.5cqw; // 16:9 이미지의 높이
+      height: var(--image-height);
+      object-fit: cover;
       filter: blur(max(0.3rem, 1.6cqw));
       transition: filter 0.4s;
     }

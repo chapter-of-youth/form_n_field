@@ -18,15 +18,17 @@ function GlassObjects({ images: srcs }) {
     let glass = null
     let isDisposed = false
 
-    // CSS로 배치한 이미지의 자리를 읽어 같은 위치에 그린다
+    // CSS로 배치한 이미지의 자리를 읽어 같은 위치에 그린다. 좁은 화면에서 숨긴 이미지는 뺀다
     const draw = () => {
-      const objects = images.map((image) => [
+      const visible = images.filter((image) => image.offsetWidth > 0)
+      const objects = visible.map((image) => [
         image.offsetLeft + image.offsetWidth / 2,
         image.offsetTop + image.offsetHeight / 2,
         image.offsetWidth,
         ((parseFloat(getComputedStyle(image).rotate) || 0) * Math.PI) / 180,
       ])
-      glass.draw(root.clientWidth, root.clientHeight, objects, sources)
+      const visibleSources = visible.map((image) => sources[images.indexOf(image)])
+      glass.draw(root.clientWidth, root.clientHeight, objects, visibleSources)
     }
     const observer = new ResizeObserver(draw)
 

@@ -1,5 +1,5 @@
-const FIRST_PASS = 1300 // 다섯 단어가 처음으로 모두 선명해지는 시간(ms). 애니메이션은 index.html에 있다
-const HOLD_TIME = 200 // 첫 문장이 완성된 뒤 읽을 수 있게 머무는 시간(ms)
+const FIRST_PASS = 1300 // 다섯 단어가 모두 선명해지는 시간(ms). 애니메이션은 index.html에 있다
+const HOLD_TIME = 200 // 문장이 완성된 뒤 읽을 수 있게 머무는 시간(ms)
 const MAX_TIME = 8000 // 준비가 끝나지 않아도 이 시간이 지나면 걷는다(ms)
 const EXIT_TIME = 900 // 걷히는 전환이 끝나는 시간(ms). 전환은 index.html에 있다
 const FILL_TIME = 400 // 로딩 선이 끝까지 차는 시간(ms)
@@ -7,8 +7,8 @@ const START_TIME = 300 // 애니메이션이 시작됐다는 신호가 없어도
 
 const splash = document.getElementById('splash')
 const line = splash.querySelector('.splash__line')
-// 모션 감소 설정에서는 애니메이션이 없다
-const [animation] = splash.querySelector('.splash__text').getAnimations()
+// 마지막 단어의 애니메이션. 모션 감소 설정에서는 없다
+const [animation] = splash.querySelector('.splash__text span:last-child').getAnimations()
 let isFinished = false
 let progress = 0
 let lineMove = null
@@ -35,14 +35,14 @@ export function setSplashProgress(value) {
   )
 }
 
-// 문장이 처음으로 완성된 때. 페이지를 만드는 동안 문장이 끊기지 않게 그 뒤에 시작한다
+// 문장이 완성된 때. 페이지를 만드는 동안 문장이 끊기지 않게 그 뒤에 시작한다
 export const sentenceDrawn = Promise.race([
   Promise.resolve(animation?.ready).catch(() => {}),
   new Promise((resolve) => setTimeout(resolve, START_TIME)),
 ]).then(() => animation && new Promise((resolve) => setTimeout(resolve, FIRST_PASS)))
 
 // 로딩 선을 끝까지 채우고 index.html의 스플래시를 걷는다. 여러 번 불러도 한 번만 동작한다
-// 문장이 처음 완성될 때까지는 기다리고, 반복되는 중이면 선이 차는 대로 걷는다
+// 문장이 완성될 때까지는 기다리고, 이미 완성됐으면 선이 차는 대로 걷는다
 export function finishSplash() {
   if (isFinished) return
   isFinished = true
