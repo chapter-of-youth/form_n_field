@@ -70,9 +70,17 @@
 
   // 글자가 실제로 차지하는 영역. 궤도 위치의 기준이 된다
   &__visual {
+    --glass-scale: 1;
+
     display: grid;
     position: relative;
     isolation: isolate;
+
+    // 모바일은 글자가 작아 &에 가리면 읽기 어려우므로 한 단계 더 줄인다.
+    // ampersand.webp에 비친 글자는 이 크기에 맞춰 캡처한 것이라, 값을 바꾸면 다시 캡처해야 한다
+    &.is-static {
+      --glass-scale: 0.82;
+    }
   }
 
   // 글자 뒤로 지나가는 파란 궤도
@@ -114,10 +122,10 @@
     --shadow-opacity: 0.5; // 그림자 농도
 
     position: absolute;
-    top: 53.7%;
+    top: calc(46% + 7.7% * var(--glass-scale)); // &의 가운데에서 떨어진 거리도 함께 줄인다
     left: 49.4%;
     z-index: -1;
-    height: 135%;
+    height: calc(135% * var(--glass-scale));
     aspect-ratio: 1.167;
     transform: translate(-47.8%, -50%);
     pointer-events: none;
@@ -140,7 +148,7 @@
     position: absolute;
     top: 46%;
     left: 49.4%;
-    height: 99.8%;
+    height: calc(99.8% * var(--glass-scale));
     min-width: 0; // 창을 줄일 때 캔버스의 이전 너비에 걸려 줄어들지 않는 것을 막는다
     aspect-ratio: 1.16;
     transform: translate(-50%, -50%);

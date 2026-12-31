@@ -21,9 +21,10 @@
 
   &__head {
     display: flex;
+    flex-wrap: wrap; // 아주 좁은 화면에서는 정보가 제목 아래로 내려간다
     align-items: center;
     justify-content: space-between;
-    gap: 1.6rem;
+    gap: 0.8rem 1.6rem;
     padding-bottom: 2rem;
 
     @include desktop {
