@@ -4,12 +4,19 @@
 .hero {
   overflow-x: clip; // 그림자가 좁은 화면 밖으로 나가 가로 스크롤을 만들지 않게 한다
 
-  // 모바일은 소개 문구 → 글자 → 스크롤 링크 순으로 쌓고, 태블릿부터 글자 옆 빈자리에 얹는다
+  // 모바일은 헤더를 뺀 한 화면에 소개 문구 → 글자 → 스크롤 링크 순으로 쌓고, 태블릿부터 글자 옆 빈자리에 얹는다
   .inner {
     display: flex;
     flex-direction: column;
-    gap: 3.2rem;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: calc(100svh - var(--header-height));
     padding-block: 2.4rem;
+
+    @include tablet {
+      gap: 3.2rem;
+      min-height: 0;
+    }
   }
 
   &__intro,
@@ -69,30 +76,57 @@
   }
 
   // 글자가 실제로 차지하는 영역. 궤도 위치의 기준이 된다
+  // 모바일은 Form을 위, Field를 아래에 두고 그 사이에 &를 놓는다. 안의 크기는 모두 글자 크기(em) 기준이다.
+  // ampersand-mobile.webp에 비친 글자는 이 배치에 맞춰 캡처한 것이라, 비율을 바꾸면 다시 캡처해야 한다
   &__visual {
-    --glass-scale: 1;
+    --glass-height: 1.3em;
+    --glass-top: 48.5%;
+    --glass-left: 49%;
 
     display: grid;
     position: relative;
     isolation: isolate;
+    align-self: center;
+    grid-template-columns: minmax(0, 1fr); // 좁히기 전의 글자 폭이 칸을 넓히지 않게 한다
+    width: 1.36em;
+    height: 2em;
+    // 화면 너비를 채우되, 헤더와 위아래 문구(16.7rem)를 뺀 높이 안에 들어오는 크기
+    font-size: min(64vw, max((100svh - var(--header-height) - 16.7rem) / 2, 13rem));
 
-    // 모바일은 글자가 작아 &에 가리면 읽기 어려우므로 한 단계 더 줄인다.
-    // ampersand.webp에 비친 글자는 이 크기에 맞춰 캡처한 것이라, 값을 바꾸면 다시 캡처해야 한다
-    &.is-static {
-      --glass-scale: 0.82;
+    @include tablet {
+      --glass-height: 99.8%;
+      --glass-top: 46%;
+      --glass-left: 49.4%;
+
+      align-self: auto;
+      grid-template-columns: none;
+      width: auto;
+      height: auto;
+      font-size: inherit;
+
+      // WebGL 미지원 환경에서 쓰는 ampersand.webp는 이 크기에 맞춰 캡처한 것이다
+      &.is-static {
+        --glass-height: 81.8%;
+      }
     }
   }
 
   // 글자 뒤로 지나가는 파란 궤도
   &__orbit {
     position: absolute;
-    top: 53.7%;
-    left: 51.9%;
+    top: 50%;
+    left: 50%;
     z-index: -1;
-    width: 94.3%;
+    width: 100%;
     overflow: visible;
     transform: translate(-50%, -50%);
     pointer-events: none;
+
+    @include tablet {
+      top: 53.7%;
+      left: 51.9%;
+      width: 94.3%;
+    }
 
     ellipse {
       fill: none;
@@ -122,10 +156,10 @@
     --shadow-opacity: 0.5; // 그림자 농도
 
     position: absolute;
-    top: calc(46% + 7.7% * var(--glass-scale)); // &의 가운데에서 떨어진 거리도 함께 줄인다
-    left: 49.4%;
+    top: calc(var(--glass-top) + var(--glass-height) * 0.077); // &보다 살짝 아래
+    left: var(--glass-left);
     z-index: -1;
-    height: calc(135% * var(--glass-scale));
+    height: calc(var(--glass-height) * 1.353);
     aspect-ratio: 1.167;
     transform: translate(-47.8%, -50%);
     pointer-events: none;
@@ -146,9 +180,9 @@
   // 글자 앞에 떠 있는 유리 &
   &__glass {
     position: absolute;
-    top: 46%;
-    left: 49.4%;
-    height: calc(99.8% * var(--glass-scale));
+    top: var(--glass-top);
+    left: var(--glass-left);
+    height: var(--glass-height);
     min-width: 0; // 창을 줄일 때 캔버스의 이전 너비에 걸려 줄어들지 않는 것을 막는다
     aspect-ratio: 1.16;
     transform: translate(-50%, -50%);
@@ -182,31 +216,49 @@
   &__title {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     margin-block: -0.215em;
     font-family: $font-display;
-    // 두 단어(약 1.24em)가 헤더를 뺀 한 화면 안에 들어오는 크기
-    font-size: min(42vw, calc((100svh - var(--header-height) - 4.8rem) / 1.24));
+    font-size: inherit;
     font-weight: 780;
     font-optical-sizing: none;
     font-variation-settings: 'wdth' 87.5, 'opsz' 900;
     font-kerning: none;
     line-height: 1;
+    translate: -0.02em; // 글자에 포함된 여백 때문에 오른쪽으로 치우쳐 보이는 것을 보정한다
+
+    @include tablet {
+      translate: none;
+      // 두 단어(약 1.24em)가 헤더를 뺀 한 화면 안에 들어오는 크기
+      font-size: min(42vw, calc((100svh - var(--header-height) - 4.8rem) / 1.24));
+    }
+
+    .form,
+    .field {
+      align-self: center;
+    }
 
     .form {
-      align-self: flex-start;
-      margin-left: -0.02em;
       letter-spacing: -0.04em;
       transform: scaleX(0.71);
-      transform-origin: left center;
+
+      @include tablet {
+        align-self: flex-start;
+        margin-left: -0.02em;
+        transform-origin: left center;
+      }
     }
 
     .field {
-      align-self: flex-end;
-      margin-top: -0.33em;
-      margin-right: 0.019em;
       letter-spacing: -0.035em;
       transform: scaleX(0.77);
-      transform-origin: right center;
+
+      @include tablet {
+        align-self: flex-end;
+        margin-top: -0.33em;
+        margin-right: 0.019em;
+        transform-origin: right center;
+      }
     }
   }
 }

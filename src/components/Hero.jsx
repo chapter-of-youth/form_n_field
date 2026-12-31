@@ -3,6 +3,7 @@ import { ArrowDown } from 'lucide-react'
 import useMediaQuery from '../hooks/useMediaQuery'
 import { finishSplash, setSplashProgress } from '../splash'
 import ampersandImage from '../assets/ampersand.webp'
+import ampersandMobileImage from '../assets/ampersand-mobile.webp'
 import shadowImage from '../assets/ampersand-shadow.webp'
 import './Hero.scss'
 
@@ -74,14 +75,14 @@ function Hero() {
           </h1>
 
           <div className="hero__glass" aria-hidden="true">
-            {/* 모바일과 WebGL 미지원 환경은 미리 캡처한 이미지로 대신한다 */}
+            {/* 모바일과 WebGL 미지원 환경은 각 배치에 맞춰 미리 캡처한 이미지로 대신한다 */}
             {isLive ? (
               <Suspense fallback={null}>
                 <GlassAmpersand animated={!reducedMotion} onReady={finishSplash} />
               </Suspense>
             ) : (
               <img
-                src={ampersandImage}
+                src={isWide ? ampersandImage : ampersandMobileImage}
                 alt=""
                 onLoad={() => document.fonts.ready.then(finishSplash)}
               />
