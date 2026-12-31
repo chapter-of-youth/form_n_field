@@ -1,5 +1,10 @@
+@use 'sass:string';
 @use '../styles/variables' as *;
 @use '../styles/mixins' as *;
+
+// 목업 위에서 쓰는 + 모양 커서. 어떤 이미지 위에서도 보이도록 흰 테두리를 두른다
+$plus-color: '%23' + string.slice('#{$color-primary}', 2); // 주소 안에서는 #을 %23으로 쓴다
+$plus-cursor: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none'%3E%3Cpath d='M24 5v38M5 24h38' stroke='%23fff' stroke-width='8'/%3E%3Cpath d='M24 7v34M7 24h34' stroke='#{$plus-color}' stroke-width='4'/%3E%3C/svg%3E";
 
 // 왼쪽부터 넓어지며 나타난다. 이미지는 눌리지 않고 보이는 폭만 늘어난다
 @keyframes in-use-reveal {
@@ -214,16 +219,13 @@
   }
 
   &__frame {
-    display: grid;
     position: absolute;
     top: 0;
     left: 0;
     z-index: 1;
-    place-items: center;
     width: var(--frame-width);
     height: var(--frame-height);
-    font-size: clamp(1.8rem, 2cqw, 3.6rem);
-    color: $color-white;
+    cursor: url($plus-cursor) 24 24, pointer; // 숫자는 누르는 지점(+의 가운데)
     translate: var(--frame-x) var(--frame-y);
     transition:
       translate var(--motion),
@@ -232,7 +234,7 @@
       opacity 0.2s,
       visibility 0.2s;
 
-    // 목업이 커지면 모서리와 안내 문구는 사라진다
+    // 목업이 커지면 모서리는 사라진다
     .is-expanded & {
       visibility: hidden;
       opacity: 0;
@@ -244,17 +246,6 @@
       --corner-y: -0.2em;
 
       font-size: var(--corner-size);
-    }
-  }
-
-  &__hint {
-    font-weight: 500;
-    opacity: 0;
-    transition: opacity 0.3s;
-
-    .in-use__frame:hover &,
-    .in-use__frame:focus-visible & {
-      opacity: 1;
     }
   }
 
@@ -476,34 +467,14 @@
       height var(--motion),
       scale 0.4s;
 
-    // 안내 문구가 읽히도록 목업 위에 까는 검은색 딤
-    &::after {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      content: '';
-      background: $color-secondary;
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-    }
-
     .in-use__frame:hover ~ &,
     .in-use__frame:focus-visible ~ & {
       scale: 1.04;
-
-      &::after {
-        opacity: 0.6;
-      }
     }
 
     // 누른 뒤에는 마우스가 올라가 있어도 원래 배율로 돌아온다
     .is-expanded .in-use__frame ~ & {
       scale: 1;
-
-      &::after {
-        opacity: 0;
-      }
     }
 
     img {

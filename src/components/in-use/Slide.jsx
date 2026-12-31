@@ -40,9 +40,13 @@ function Slide({ typeface, nextName, isExpanded, onExpand, isActive, isVisible, 
     >
       {onExpand && (
         // 목업 위에 겹치는 버튼. 누르면 목업이 커진다
-        <button type="button" className="in-use__frame" onClick={onExpand}>
+        <button
+          type="button"
+          className="in-use__frame"
+          aria-label={`${name} 목업 크게 보기`}
+          onClick={onExpand}
+        >
           <FocusCorners />
-          <span className="in-use__hint">Click to explore</span>
         </button>
       )}
 
